@@ -286,13 +286,11 @@
                     </div>
 
                     <div id="networkStatusPill" role="status" aria-live="polite" title="Live connection quality indicator" class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-200/90 text-emerald-800 text-xs font-semibold transition-all duration-300 shadow-sm">
-                        <!-- Animated Status Dot -->
                         <span class="relative flex h-2 w-2">
                             <span id="netPingRing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span id="netStatusDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                         </span>
 
-                        <!-- 4-Bar Cellular/Wi-Fi Signal Strength Icon -->
                         <span class="inline-flex items-end gap-[2px] h-3" aria-hidden="true">
                             <span id="sigBar1" class="w-[3px] h-1.5 rounded-sm bg-emerald-600 transition-colors duration-300"></span>
                             <span id="sigBar2" class="w-[3px] h-2 rounded-sm bg-emerald-600 transition-colors duration-300"></span>
@@ -318,7 +316,7 @@
                         <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-name">
                             Full Name <span class="text-magenta">*</span>
                         </label>
-                        <input type="text" id="reg-name" required placeholder="Enter your full name" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                        <input type="text" id="reg-name" required maxlength="100" placeholder="Enter your full name" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                     </div>
 
                     <!-- Age & Phone Number Grid -->
@@ -333,7 +331,7 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-phone">
                                 Phone Number (WhatsApp) <span class="text-magenta">*</span>
                             </label>
-                            <input type="tel" id="reg-phone" inputmode="numeric" required placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="tel" id="reg-phone" inputmode="numeric" maxlength="20" required placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                     </div>
 
@@ -817,8 +815,8 @@
         }
         authenticateUser();
 
-        // Best-effort error reporting to the same Firebase project.
-        // Do not include names, phone numbers, or other registrant personal data in error logs.
+        // Best-effort error reporting matching exact Firestore Security Rules keys.
+        // Do not include names, phone numbers, or extra keys blocked by hasOnly().
         async function reportRegistrationError(error) {
             try {
                 const user = await authenticateUser();
@@ -826,14 +824,12 @@
                 await addDoc(errorCollection, {
                     errorCode: String(error?.code || 'unknown').slice(0, 120),
                     errorMessage: String(error?.message || 'Registration write failed').slice(0, 500),
-                    networkState: currentNetworkState,
                     occurredAt: serverTimestamp(),
                     page: 'registration',
                     userId: user?.uid || 'anonymous',
                     userAgent: String(navigator.userAgent || '').slice(0, 250)
                 });
             } catch (logError) {
-                // If Firebase/network/rules are the cause, this second write may fail too.
                 console.warn('Could not send registration error report to Firebase:', logError);
             }
         }
@@ -878,10 +874,8 @@
         delegateForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            // Clear previous errors
             feedback.classList.add('hidden');
 
-            // If completely offline, alert clearly without wiping form data
             if (!navigator.onLine) {
                 updateNetworkUI('offline');
                 feedback.className = "mt-6 p-5 sm:p-6 rounded-2xl text-center bg-rose-50 text-rose-950 border border-rose-200 block shadow-sm";
@@ -907,9 +901,9 @@
                 ? '<i class="fa-solid fa-spinner animate-spin"></i> <span>Slow Network — Saving Details...</span>'
                 : '<i class="fa-solid fa-spinner animate-spin"></i> <span>Saving Details...</span>';
 
-            const name = document.getElementById('reg-name').value.trim();
+            const name = document.getElementById('reg-name').value.trim().slice(0, 100);
             const age = parseInt(document.getElementById('reg-age').value, 10) || 0;
-            const phone = document.getElementById('reg-phone').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim().slice(0, 20);
             const place = document.getElementById('reg-place').value.trim();
             const education = document.getElementById('reg-education').value.trim();
             const campus = document.getElementById('reg-campus').value.trim();
@@ -919,7 +913,6 @@
             const requestStartTime = performance.now();
 
             try {
-                // Ensure Firebase authentication is active before writing
                 const user = await authenticateUser();
 
                 const payload = {
@@ -935,11 +928,9 @@
                     userId: user ? user.uid : 'anonymous'
                 };
 
-                // Save directly to Firestore collection
                 const regCollection = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
                 await addDoc(regCollection, payload);
 
-                // Measure real round-trip latency to update signal indicator accurately
                 const elapsedMs = performance.now() - requestStartTime;
                 if (elapsedMs > 4000) {
                     updateNetworkUI('weak', 'Slow Signal');
@@ -947,10 +938,8 @@
                     updateNetworkUI('good', 'Connection Good');
                 }
 
-                // Hide the form after successful submission so user clearly sees the confirmation & WhatsApp Join Button
                 delegateForm.classList.add('hidden');
 
-                // Show confirmation message with direct WhatsApp Group Join Button
                 feedback.className = "mt-2 p-6 sm:p-8 rounded-2xl text-center font-medium bg-emerald-50 text-emerald-950 border border-emerald-300 block shadow-sm";
                 feedback.innerHTML = `
                     <div class="flex flex-col items-center">
@@ -977,13 +966,11 @@
                     </div>
                 `;
 
-                // Reset form inputs in background
                 delegateForm.reset();
                 document.getElementById('reg-unit').disabled = true;
                 document.getElementById('reg-unit').innerHTML = '<option value="" disabled selected>-- Select Zone First --</option>';
 
             } catch (err) {
-                // Keep technical details in the browser console and report safely to Admin when possible.
                 console.error("Firebase Registration Error:", err);
                 updateNetworkUI(navigator.onLine ? 'weak' : 'offline', navigator.onLine ? 'Weak Signal' : 'Offline');
                 await reportRegistrationError(err);
@@ -1013,13 +1000,11 @@
             }
         });
 
-        // Helper to retry submission directly from error alert
         window.retryRegistrationSubmit = function() {
             evaluateNetworkQuality();
             delegateForm.requestSubmit();
         };
 
-        // Helper to allow registering another person
         window.resetRegistrationForm = function() {
             feedback.classList.add('hidden');
             delegateForm.classList.remove('hidden');
