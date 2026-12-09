@@ -171,7 +171,7 @@
                 <div class="flex items-center space-x-3 text-center sm:text-left">
                     <img src="Wisdom Girls.png" alt="Wisdom Girls Logo" class="h-10 w-auto bg-white/90 p-1 rounded-xl shadow-sm" onerror="this.onerror=null; this.src='https://placehold.co/120x40/ffffff/4a0a12?text=Wisdom+Girls';">
                     <div>
-                        <h1 class="text-xl font-serif font-bold tracking-wide">Vidyarthini Sammelanam</h1>
+                        <h1 class="text-xl font-serif font-bold tracking-wide"></h1>
                         <p class="text-xs text-white/70 uppercase tracking-widest font-sans">Coordinator Registration Portal</p>
                     </div>
                 </div>
@@ -192,6 +192,24 @@
 
         <!-- MAIN CONTENT AREA -->
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+
+            <!-- LIVE REGISTRATION ERROR ALERTS -->
+            <section class="bg-white rounded-3xl border border-rose-200 shadow-sm overflow-hidden">
+                <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-rose-50/70">
+                    <div>
+                        <h2 class="text-lg font-bold text-rose-900"><i class="fa-solid fa-bell mr-2"></i>Live Registration Error Alerts</h2>
+                        <p class="text-xs text-rose-700 mt-1">New errors reported by the registration page appear here while this admin page is open.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="errorAlertCount" class="rounded-full bg-rose-100 text-rose-800 px-3 py-1 text-xs font-bold">0 errors</span>
+                        <button id="enableErrorNotifications" type="button" class="rounded-full bg-maroon text-white px-3 py-2 text-xs font-semibold">Enable browser alerts</button>
+                    </div>
+                </div>
+                <div id="errorAlertList" class="p-5 sm:p-6 space-y-3">
+                    <p class="text-sm text-maroon/60">Waiting for error reports…</p>
+                </div>
+                <p id="errorAlertStatus" class="px-5 pb-4 text-xs text-maroon/50">Browser alerts require permission. Keep this page open to receive live alerts.</p>
+            </section>
 
             <!-- STATS OVERVIEW CARDS -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -326,7 +344,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, doc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, doc, deleteDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCxXaMYeF13ZMPL6PO2w_-pmFBuuEq-wJk",
@@ -364,6 +382,63 @@
             }, 3500);
         }
 
+        let errorListenerStarted = false;
+        let firstErrorSnapshot = true;
+        const seenErrorIds = new Set();
+
+        function startRegistrationErrorListener() {
+            if (errorListenerStarted) return;
+            errorListenerStarted = true;
+            const errorCollection = collection(db, 'artifacts', appId, 'public', 'data', 'registration_errors');
+            const recentErrors = query(errorCollection, orderBy('occurredAt', 'desc'), limit(30));
+            onSnapshot(recentErrors, (snapshot) => {
+                const list = document.getElementById('errorAlertList');
+                const count = document.getElementById('errorAlertCount');
+                const docs = snapshot.docs;
+                count.textContent = `${snapshot.size} recent error${snapshot.size === 1 ? '' : 's'}`;
+                if (!docs.length) {
+                    list.innerHTML = '<p class="text-sm text-emerald-700">No registration errors have been reported.</p>';
+                    firstErrorSnapshot = false;
+                    return;
+                }
+                list.innerHTML = docs.map((item) => {
+                    const d = item.data();
+                    const when = d.occurredAt?.toDate ? d.occurredAt.toDate().toLocaleString() : 'Time unavailable';
+                    const msg = String(d.errorMessage || 'Unknown error').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                    const code = String(d.errorCode || 'unknown').replace(/[&<>"']/g, '_');
+                    return `<article class="rounded-2xl border border-rose-200 bg-rose-50/60 p-4"><div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-sm text-rose-900">Registration failed</strong><span class="text-[11px] text-rose-700">${when}</span></div><p class="mt-2 text-xs text-rose-800 break-words">${msg}</p><p class="mt-1 text-[11px] text-rose-600">Code: ${code}</p></article>`;
+                }).join('');
+
+                if (!firstErrorSnapshot) {
+                    docs.forEach((item) => {
+                        if (!seenErrorIds.has(item.id)) {
+                            seenErrorIds.add(item.id);
+                            const d = item.data();
+                            if (Notification.permission === 'granted') {
+                                new Notification('Registration error reported', { body: String(d.errorMessage || 'A registration failed').slice(0, 140) });
+                            }
+                        }
+                    });
+                } else {
+                    docs.forEach(item => seenErrorIds.add(item.id));
+                    firstErrorSnapshot = false;
+                }
+            }, (error) => {
+                console.error('Registration error listener failed:', error);
+                document.getElementById('errorAlertStatus').textContent = 'Could not load error reports. Check Firestore Rules for registration_errors.';
+            });
+        }
+
+        document.getElementById('enableErrorNotifications')?.addEventListener('click', async () => {
+            const status = document.getElementById('errorAlertStatus');
+            if (!('Notification' in window)) {
+                status.textContent = 'This browser does not support desktop notifications. Keep the admin page open and watch the alert panel.';
+                return;
+            }
+            const permission = await Notification.requestPermission();
+            status.textContent = permission === 'granted' ? 'Browser alerts enabled for new errors while this page is open.' : 'Notification permission was not granted. Alerts will still appear in this page.';
+        });
+
         async function initAuthAndData() {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -372,7 +447,8 @@
                     await signInAnonymously(auth);
                 }
 
-                // Public database listener
+                // Registration data and error reports share this Firebase project.
+                startRegistrationErrorListener();
                 const regCollection = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
                 onSnapshot(regCollection, (snapshot) => {
                     rawRegistrations = [];
