@@ -700,6 +700,26 @@
         }
         authenticateUser();
 
+        // Best-effort error reporting to the same Firebase project.
+        // Do not include names, phone numbers, or other registrant personal data in error logs.
+        async function reportRegistrationError(error) {
+            try {
+                const user = await authenticateUser();
+                const errorCollection = collection(db, 'artifacts', appId, 'public', 'data', 'registration_errors');
+                await addDoc(errorCollection, {
+                    errorCode: String(error?.code || 'unknown').slice(0, 120),
+                    errorMessage: String(error?.message || 'Registration write failed').slice(0, 500),
+                    occurredAt: serverTimestamp(),
+                    page: 'registration',
+                    userId: user?.uid || 'anonymous',
+                    userAgent: String(navigator.userAgent || '').slice(0, 250)
+                });
+            } catch (logError) {
+                // If Firebase/network/rules are the cause, this second write may fail too.
+                console.warn('Could not send registration error report to Firebase:', logError);
+            }
+        }
+
         // ZONE & UNIT DIRECTORY
         window.MANDALAM_DATA = {
             "VATAKARA": ["VATAKARA", "MANIYOOR", "ORKATTERI", "AZHIYUR"],
@@ -812,9 +832,25 @@
                 document.getElementById('reg-unit').innerHTML = '<option value="" disabled selected>-- Select Zone First --</option>';
 
             } catch (err) {
-                console.error("Firebase Add Error:", err);
-                feedback.className = "mt-6 p-4 rounded-2xl text-center text-sm font-semibold bg-rose-100 text-rose-800 border border-rose-300 block";
-                feedback.innerHTML = `<i class="fa-solid fa-circle-exclamation text-lg mr-2"></i> Registration failed (${err.message || 'Network Error'}). Please check your internet connection and try again.`;
+                // Keep technical details in the browser console and report safely to Admin when possible.
+                console.error("Firebase Registration Error:", err);
+                await reportRegistrationError(err);
+                feedback.className = "mt-6 p-5 sm:p-6 rounded-2xl text-center bg-rose-50 text-rose-950 border border-rose-200 block shadow-sm";
+                feedback.innerHTML = `
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 text-xl mb-3">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <h4 class="text-lg sm:text-xl font-bold font-serif mb-2 text-rose-950">Registration Could Not Be Completed</h4>
+                        <p class="text-sm sm:text-base text-rose-800 leading-relaxed max-w-lg">
+                            We couldn't confirm that your registration was saved. Please check your internet connection and try again.
+                        </p>
+                        <p class="text-xs sm:text-sm text-rose-700 mt-3">
+                            For urgent registration assistance, please contact our emergency support number:
+                            <a href="tel:+919446220670" class="font-bold underline underline-offset-2">+91 94462 20670</a>.
+                        </p>
+                    </div>
+                `;
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Complete Registration</span>';
