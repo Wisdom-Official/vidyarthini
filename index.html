@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth overflow-x-hidden">
 <head>
@@ -277,6 +278,40 @@
             <!-- FORM CARD -->
             <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl border border-blushDark relative">
                 
+                <!-- PROFESSIONAL NETWORK STATUS INDICATOR BAR -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-maroon/10">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-maroon/75">
+                        <i class="fa-solid fa-shield-halved text-magenta"></i>
+                        <span>Secure Server Sync</span>
+                    </div>
+
+                    <div id="networkStatusPill" role="status" aria-live="polite" title="Live connection quality indicator" class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-200/90 text-emerald-800 text-xs font-semibold transition-all duration-300 shadow-sm">
+                        <!-- Animated Status Dot -->
+                        <span class="relative flex h-2 w-2">
+                            <span id="netPingRing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span id="netStatusDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+
+                        <!-- 4-Bar Cellular/Wi-Fi Signal Strength Icon -->
+                        <span class="inline-flex items-end gap-[2px] h-3" aria-hidden="true">
+                            <span id="sigBar1" class="w-[3px] h-1.5 rounded-sm bg-emerald-600 transition-colors duration-300"></span>
+                            <span id="sigBar2" class="w-[3px] h-2 rounded-sm bg-emerald-600 transition-colors duration-300"></span>
+                            <span id="sigBar3" class="w-[3px] h-2.5 rounded-sm bg-emerald-600 transition-colors duration-300"></span>
+                            <span id="sigBar4" class="w-[3px] h-3 rounded-sm bg-emerald-600 transition-colors duration-300"></span>
+                        </span>
+
+                        <span id="networkStatusLabel">Connection Good</span>
+                    </div>
+                </div>
+
+                <!-- Informative Weak/Offline Network Banner (Does NOT block submission unless offline) -->
+                <div id="networkAdvisoryBanner" class="hidden mb-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200/90 text-amber-900 text-xs flex items-start gap-2.5 transition-all">
+                    <i class="fa-solid fa-wifi text-amber-600 mt-0.5 shrink-0"></i>
+                    <p id="networkAdvisoryText" class="leading-relaxed font-medium">
+                        Weak or slow network detected. You can still submit your registration, though saving may take a few extra seconds.
+                    </p>
+                </div>
+
                 <form id="delegateForm" class="space-y-6">
                     <!-- Full Name -->
                     <div>
@@ -298,7 +333,7 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-phone">
                                 Phone Number (WhatsApp) <span class="text-magenta">*</span>
                             </label>
-                            <input type="tel" id="reg-phone" required placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="tel" id="reg-phone" inputmode="numeric" required placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                     </div>
 
@@ -362,7 +397,7 @@
                     </button>
                 </form>
 
-                <!-- Feedback Message (Displays after successful registration with direct WhatsApp Join Button) -->
+                <!-- Feedback Message (Displays after successful registration or error with Retry option) -->
                 <div id="registrationFeedback" class="hidden mt-6 p-6 rounded-2xl text-center text-sm font-medium transition-all"></div>
 
                 <!-- MAP VIEW UNDER REGISTRATION -->
@@ -682,6 +717,88 @@
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'vidyarthini-30d32';
         const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/FBYB7QTXckk71WzjfNas1G?s=cl&p=a&mlu=4&ilr=4&iam=2";
 
+        // =========================================================================
+        // NETWORK QUALITY & SIGNAL INDICATOR CONTROLLER (Informative, Non-Blocking)
+        // =========================================================================
+        let currentNetworkState = 'good'; // 'good' | 'weak' | 'offline'
+
+        function updateNetworkUI(state, detailText = '') {
+            currentNetworkState = state;
+            const pill = document.getElementById('networkStatusPill');
+            const pingRing = document.getElementById('netPingRing');
+            const dot = document.getElementById('netStatusDot');
+            const label = document.getElementById('networkStatusLabel');
+            const bars = [
+                document.getElementById('sigBar1'),
+                document.getElementById('sigBar2'),
+                document.getElementById('sigBar3'),
+                document.getElementById('sigBar4')
+            ];
+            const advisoryBanner = document.getElementById('networkAdvisoryBanner');
+            const advisoryText = document.getElementById('networkAdvisoryText');
+
+            if (!pill || !label) return;
+
+            if (state === 'offline') {
+                pill.className = "inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold transition-all duration-300 shadow-sm";
+                pingRing.className = "hidden";
+                dot.className = "relative inline-flex rounded-full h-2 w-2 bg-rose-500";
+                label.textContent = "Offline";
+                bars.forEach(b => b.className = b.className.replace(/bg-\S+/g, '') + " bg-rose-200");
+
+                advisoryBanner.className = "mb-6 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5 transition-all";
+                advisoryText.textContent = "You appear to be offline. Please turn on mobile data or Wi-Fi before submitting.";
+            } else if (state === 'weak') {
+                pill.className = "inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold transition-all duration-300 shadow-sm";
+                pingRing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75";
+                dot.className = "relative inline-flex rounded-full h-2 w-2 bg-amber-500";
+                label.textContent = detailText || "Weak Signal";
+                bars[0].className = bars[0].className.replace(/bg-\S+/g, '') + " bg-amber-500";
+                bars[1].className = bars[1].className.replace(/bg-\S+/g, '') + " bg-amber-500";
+                bars[2].className = bars[2].className.replace(/bg-\S+/g, '') + " bg-amber-200";
+                bars[3].className = bars[3].className.replace(/bg-\S+/g, '') + " bg-amber-200";
+
+                advisoryBanner.className = "mb-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200/90 text-amber-900 text-xs flex items-start gap-2.5 transition-all";
+                advisoryText.textContent = "Slow network detected. You can still submit your registration, though saving may take a few extra seconds.";
+            } else {
+                pill.className = "inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-200/90 text-emerald-800 text-xs font-semibold transition-all duration-300 shadow-sm";
+                pingRing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+                dot.className = "relative inline-flex rounded-full h-2 w-2 bg-emerald-500";
+                label.textContent = detailText || "Connection Good";
+                bars.forEach(b => b.className = b.className.replace(/bg-\S+/g, '') + " bg-emerald-600");
+
+                advisoryBanner.classList.add('hidden');
+            }
+        }
+
+        function evaluateNetworkQuality() {
+            if (!navigator.onLine) {
+                updateNetworkUI('offline');
+                return;
+            }
+
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (conn) {
+                const effectiveType = conn.effectiveType || '';
+                const rtt = typeof conn.rtt === 'number' ? conn.rtt : 0;
+                const downlink = typeof conn.downlink === 'number' ? conn.downlink : 10;
+
+                if (effectiveType === 'slow-2g' || effectiveType === '2g' || rtt > 700 || (downlink > 0 && downlink < 0.4)) {
+                    updateNetworkUI('weak', effectiveType ? `Slow (${effectiveType.toUpperCase()})` : 'Weak Signal');
+                    return;
+                }
+            }
+            updateNetworkUI('good', 'Connection Good');
+        }
+
+        window.addEventListener('online', evaluateNetworkQuality);
+        window.addEventListener('offline', evaluateNetworkQuality);
+        const navConnection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (navConnection && typeof navConnection.addEventListener === 'function') {
+            navConnection.addEventListener('change', evaluateNetworkQuality);
+        }
+        evaluateNetworkQuality();
+
         // Auth initialization
         async function authenticateUser() {
             try {
@@ -709,6 +826,7 @@
                 await addDoc(errorCollection, {
                     errorCode: String(error?.code || 'unknown').slice(0, 120),
                     errorMessage: String(error?.message || 'Registration write failed').slice(0, 500),
+                    networkState: currentNetworkState,
                     occurredAt: serverTimestamp(),
                     page: 'registration',
                     userId: user?.uid || 'anonymous',
@@ -763,17 +881,42 @@
             // Clear previous errors
             feedback.classList.add('hidden');
 
+            // If completely offline, alert clearly without wiping form data
+            if (!navigator.onLine) {
+                updateNetworkUI('offline');
+                feedback.className = "mt-6 p-5 sm:p-6 rounded-2xl text-center bg-rose-50 text-rose-950 border border-rose-200 block shadow-sm";
+                feedback.innerHTML = `
+                    <div class="flex flex-col items-center">
+                        <div class="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 text-xl mb-3">
+                            <i class="fa-solid fa-wifi"></i>
+                        </div>
+                        <h4 class="text-lg font-bold font-serif mb-1 text-rose-950">No Internet Connection</h4>
+                        <p class="text-sm text-rose-800 max-w-md">
+                            Your device is currently offline. Your entered details are safe—please turn on mobile data or Wi-Fi and tap Try Again.
+                        </p>
+                        <button type="button" onclick="retryRegistrationSubmit()" class="mt-4 inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-maroon hover:bg-magenta transition-all shadow-sm">
+                            <i class="fa-solid fa-rotate-right mr-2"></i> Try Again
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> <span>Saving Details...</span>';
+            submitBtn.innerHTML = currentNetworkState === 'weak'
+                ? '<i class="fa-solid fa-spinner animate-spin"></i> <span>Slow Network — Saving Details...</span>'
+                : '<i class="fa-solid fa-spinner animate-spin"></i> <span>Saving Details...</span>';
 
             const name = document.getElementById('reg-name').value.trim();
-            const age = parseInt(document.getElementById('reg-age').value) || 0;
+            const age = parseInt(document.getElementById('reg-age').value, 10) || 0;
             const phone = document.getElementById('reg-phone').value.trim();
             const place = document.getElementById('reg-place').value.trim();
             const education = document.getElementById('reg-education').value.trim();
             const campus = document.getElementById('reg-campus').value.trim();
             const mandalam = document.getElementById('reg-mandalam').value;
             const unit = document.getElementById('reg-unit').value;
+
+            const requestStartTime = performance.now();
 
             try {
                 // Ensure Firebase authentication is active before writing
@@ -795,6 +938,14 @@
                 // Save directly to Firestore collection
                 const regCollection = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
                 await addDoc(regCollection, payload);
+
+                // Measure real round-trip latency to update signal indicator accurately
+                const elapsedMs = performance.now() - requestStartTime;
+                if (elapsedMs > 4000) {
+                    updateNetworkUI('weak', 'Slow Signal');
+                } else {
+                    updateNetworkUI('good', 'Connection Good');
+                }
 
                 // Hide the form after successful submission so user clearly sees the confirmation & WhatsApp Join Button
                 delegateForm.classList.add('hidden');
@@ -834,7 +985,9 @@
             } catch (err) {
                 // Keep technical details in the browser console and report safely to Admin when possible.
                 console.error("Firebase Registration Error:", err);
+                updateNetworkUI(navigator.onLine ? 'weak' : 'offline', navigator.onLine ? 'Weak Signal' : 'Offline');
                 await reportRegistrationError(err);
+
                 feedback.className = "mt-6 p-5 sm:p-6 rounded-2xl text-center bg-rose-50 text-rose-950 border border-rose-200 block shadow-sm";
                 feedback.innerHTML = `
                     <div class="flex flex-col items-center">
@@ -843,9 +996,12 @@
                         </div>
                         <h4 class="text-lg sm:text-xl font-bold font-serif mb-2 text-rose-950">Registration Could Not Be Completed</h4>
                         <p class="text-sm sm:text-base text-rose-800 leading-relaxed max-w-lg">
-                            We couldn't confirm that your registration was saved. Please check your internet connection and try again.
+                            We couldn't confirm that your registration was saved due to a network or server interruption. Your entered details are still in the form above—please check your connection and try again.
                         </p>
-                        <p class="text-xs sm:text-sm text-rose-700 mt-3">
+                        <button type="button" onclick="retryRegistrationSubmit()" class="mt-4 inline-flex items-center justify-center px-6 py-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-maroon hover:bg-magenta transition-all shadow-md">
+                            <i class="fa-solid fa-rotate-right mr-2"></i> Try Again Now
+                        </button>
+                        <p class="text-xs sm:text-sm text-rose-700 mt-4">
                             For urgent registration assistance, please contact our emergency support number:
                             <a href="tel:+919446220670" class="font-bold underline underline-offset-2">+91 94462 20670</a>.
                         </p>
@@ -857,10 +1013,17 @@
             }
         });
 
+        // Helper to retry submission directly from error alert
+        window.retryRegistrationSubmit = function() {
+            evaluateNetworkQuality();
+            delegateForm.requestSubmit();
+        };
+
         // Helper to allow registering another person
         window.resetRegistrationForm = function() {
             feedback.classList.add('hidden');
             delegateForm.classList.remove('hidden');
+            evaluateNetworkQuality();
         };
     </script>
 
