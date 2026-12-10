@@ -814,6 +814,7 @@
                 }
             } catch (err) {
                 console.error("Auth Error:", err);
+                if (window.Sentry) Sentry.captureException(err);
                 return null;
             }
         }
@@ -976,6 +977,7 @@
 
             } catch (err) {
                 console.error("Firebase Registration Error:", err);
+                if (window.Sentry) Sentry.captureException(err);
                 updateNetworkUI(navigator.onLine ? 'weak' : 'offline', navigator.onLine ? 'Weak Signal' : 'Offline');
                 await reportRegistrationError(err);
 
