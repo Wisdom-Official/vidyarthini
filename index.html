@@ -60,11 +60,30 @@
         })(window, document, "clarity", "script", "zqtl0n3yip");
     </script>
 
-    <!-- Tailwind CSS CDN -->
+    <!-- Sentry Loader & Session Replay Setup (Unmasked Form Inputs & 100% Error Capture) -->
     <script
       src="https://js-de.sentry-cdn.com/394fe868c348447eaa2f85ca9225c75d.min.js"
       crossorigin="anonymous"
     ></script>
+    <script>
+        if (window.Sentry) {
+            Sentry.onLoad(function () {
+                Sentry.init({
+                    integrations: [
+                        Sentry.replayIntegration({
+                            maskAllText: false,
+                            maskAllInput: false,
+                            blockAllMedia: false,
+                        }),
+                    ],
+                    replaysSessionSampleRate: 0.0,
+                    replaysOnErrorSampleRate: 1.0,
+                });
+            });
+        }
+    </script>
+
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -325,13 +344,13 @@
                     </p>
                 </div>
 
-                <form id="delegateForm" class="space-y-6" data-clarity-unmask="true" onsubmit="if(!window.__regReady){event.preventDefault();window.__regNotReady&&window.__regNotReady();return false;}">
+                <form id="delegateForm" class="space-y-6" data-clarity-unmask="true" data-sentry-unmask onsubmit="if(!window.__regReady){event.preventDefault();window.__regNotReady&&window.__regNotReady();return false;}">
                     <!-- Full Name -->
                     <div>
                         <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-name">
                             Full Name <span class="text-magenta">*</span>
                         </label>
-                        <input type="text" id="reg-name" data-clarity-unmask="true" required maxlength="100" placeholder="Enter your full name" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                        <input type="text" id="reg-name" data-clarity-unmask="true" data-sentry-unmask required maxlength="100" placeholder="Enter your full name" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                     </div>
 
                     <!-- Age & Phone Number Grid -->
@@ -340,13 +359,13 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-age">
                                 Age <span class="text-magenta">*</span>
                             </label>
-                            <input type="number" id="reg-age" data-clarity-unmask="true" min="5" max="100" required placeholder="e.g. 18" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="number" id="reg-age" data-clarity-unmask="true" data-sentry-unmask min="5" max="100" required placeholder="e.g. 18" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                         <div>
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-phone">
                                 Phone Number (WhatsApp) <span class="text-magenta">*</span>
                             </label>
-                            <input type="tel" id="reg-phone" data-clarity-unmask="true" inputmode="numeric" maxlength="20" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="tel" id="reg-phone" data-clarity-unmask="true" data-sentry-unmask inputmode="numeric" maxlength="20" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                     </div>
 
@@ -356,13 +375,13 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-place">
                                 Place / Native Town <span class="text-magenta">*</span>
                             </label>
-                            <input type="text" id="reg-place" data-clarity-unmask="true" required placeholder="Enter your place" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="text" id="reg-place" data-clarity-unmask="true" data-sentry-unmask required placeholder="Enter your place" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                         <div>
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-education">
                                 Current Education / Occupation <span class="text-magenta">*</span>
                             </label>
-                            <input type="text" id="reg-education" data-clarity-unmask="true" required placeholder="e.g. Plus Two, B.Sc Computer Science" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="text" id="reg-education" data-clarity-unmask="true" data-sentry-unmask required placeholder="e.g. Plus Two, B.Sc Computer Science" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                     </div>
 
@@ -371,7 +390,7 @@
                         <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-campus">
                             School / College / Campus Name <span class="text-magenta">*</span>
                         </label>
-                        <input type="text" id="reg-campus" data-clarity-unmask="true" required placeholder="Enter your school or campus name" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                        <input type="text" id="reg-campus" data-clarity-unmask="true" data-sentry-unmask required placeholder="Enter your school or campus name" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                     </div>
 
                     <!-- MANDALAM & UNIT SELECTORS -->
@@ -380,7 +399,7 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-mandalam">
                                 Select Zone / Mandalam <span class="text-magenta">*</span>
                             </label>
-                            <select id="reg-mandalam" data-clarity-unmask="true" required onchange="handleZoneChange()" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all cursor-pointer">
+                            <select id="reg-mandalam" data-clarity-unmask="true" data-sentry-unmask required onchange="handleZoneChange()" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all cursor-pointer">
                                 <option value="" disabled selected>-- Choose Mandalam --</option>
                                 <option value="VATAKARA">VATAKARA</option>
                                 <option value="BALUSSERRY">BALUSSERRY</option>
@@ -397,7 +416,7 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-unit">
                                 Select Unit <span class="text-magenta">*</span>
                             </label>
-                            <select id="reg-unit" data-clarity-unmask="true" required disabled class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed">
+                            <select id="reg-unit" data-clarity-unmask="true" data-sentry-unmask required disabled class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed">
                                 <option value="" disabled selected>-- Select Zone First --</option>
                             </select>
                         </div>
@@ -411,7 +430,7 @@
                 </form>
 
                 <!-- Feedback Message (Displays after successful registration or error with Retry option) -->
-                <div id="registrationFeedback" data-clarity-unmask="true" class="hidden mt-6 p-6 rounded-2xl text-center text-sm font-medium transition-all"></div>
+                <div id="registrationFeedback" data-clarity-unmask="true" data-sentry-unmask class="hidden mt-6 p-6 rounded-2xl text-center text-sm font-medium transition-all"></div>
 
                 <!-- MAP VIEW UNDER REGISTRATION -->
                 <div class="mt-8 pt-6 border-t border-maroon/10">
