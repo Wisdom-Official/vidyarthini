@@ -314,7 +314,7 @@
                     </p>
                 </div>
 
-                <form id="delegateForm" class="space-y-6">
+                <form id="delegateForm" class="space-y-6" onsubmit="if(!window.__regReady){event.preventDefault();window.__regNotReady&&window.__regNotReady();return false;}">
                     <!-- Full Name -->
                     <div>
                         <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-name">
@@ -335,7 +335,7 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-phone">
                                 Phone Number (WhatsApp) <span class="text-magenta">*</span>
                             </label>
-                            <input type="tel" id="reg-phone" inputmode="numeric" maxlength="20" required placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="tel" id="reg-phone" inputmode="numeric" maxlength="20" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                     </div>
 
@@ -695,6 +695,28 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
 
+    <!-- REGISTRATION SAFETY GUARD (classic script: works even if the Firebase module fails to load) -->
+    <script>
+        window.__regReady = false;
+        window.__regNotReady = function () {
+            var fb = document.getElementById('registrationFeedback');
+            if (fb) {
+                fb.className = "mt-6 p-5 sm:p-6 rounded-2xl text-center bg-rose-50 text-rose-950 border border-rose-200 block shadow-sm";
+                fb.textContent = "The page is still loading or your connection is weak. Your details are safe in the form. Please wait a few seconds and tap Complete Registration again.";
+            }
+            if (window.Sentry) {
+                Sentry.captureMessage('Registration submit attempted before Firebase was ready', { level: 'warning', tags: { area: 'registration' } });
+            }
+        };
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                if (!window.__regReady && window.Sentry) {
+                    Sentry.captureMessage('Registration script not ready 10s after page load (Firebase CDN blocked or failed?)', { level: 'error', tags: { area: 'registration' } });
+                }
+            }, 10000);
+        });
+    </script>
+
     <!-- FIREBASE MODULE & SCRIPT -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -814,7 +836,7 @@
                 }
             } catch (err) {
                 console.error("Auth Error:", err);
-                if (window.Sentry) Sentry.captureException(err);
+                if (window.Sentry) Sentry.captureException(err, { tags: { area: 'auth', firebase_code: String(err?.code || 'unknown') } });
                 return null;
             }
         }
@@ -875,6 +897,7 @@
         const delegateForm = document.getElementById('delegateForm');
         const feedback = document.getElementById('registrationFeedback');
         const submitBtn = document.getElementById('submitBtn');
+        window.__regReady = true;
 
         delegateForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -934,7 +957,14 @@
                 };
 
                 const regCollection = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
-                await addDoc(regCollection, payload);
+                await Promise.race([
+                    addDoc(regCollection, payload),
+                    new Promise((_, reject) => setTimeout(() => {
+                        const timeoutErr = new Error('Registration save timed out after 20s');
+                        timeoutErr.code = 'client/timeout';
+                        reject(timeoutErr);
+                    }, 20000))
+                ]);
 
                 const elapsedMs = performance.now() - requestStartTime;
                 if (elapsedMs > 4000) {
@@ -953,7 +983,7 @@
                         </div>
                         <h4 class="text-2xl font-bold font-serif mb-2 text-emerald-950">Registration Successfully Completed!</h4>
                         <p class="text-emerald-800 text-sm sm:text-base max-w-lg leading-relaxed">
-                            Thank you, <strong>${name}</strong>. Your registration details have been recorded. Please join our official WhatsApp group below for event schedules and updates.
+                            Thank you, <strong id="regThanksName"></strong>. Your registration details have been recorded. Please join our official WhatsApp group below for event schedules and updates.
                         </p>
                         
                         <a href="${WHATSAPP_GROUP_URL}" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex items-center justify-center px-7 py-4 rounded-xl text-sm sm:text-base font-bold text-white bg-emerald-600 hover:bg-emerald-700 hover:scale-[1.02] active:scale-95 transition-all shadow-lg">
@@ -971,13 +1001,18 @@
                     </div>
                 `;
 
+                document.getElementById('regThanksName').textContent = name;
+
                 delegateForm.reset();
                 document.getElementById('reg-unit').disabled = true;
                 document.getElementById('reg-unit').innerHTML = '<option value="" disabled selected>-- Select Zone First --</option>';
 
             } catch (err) {
                 console.error("Firebase Registration Error:", err);
-                if (window.Sentry) Sentry.captureException(err);
+                if (window.Sentry) Sentry.captureException(err, {
+                    tags: { area: 'registration', firebase_code: String(err?.code || 'unknown'), network: currentNetworkState },
+                    extra: { elapsedMs: Math.round(performance.now() - requestStartTime) }
+                });
                 updateNetworkUI(navigator.onLine ? 'weak' : 'offline', navigator.onLine ? 'Weak Signal' : 'Offline');
                 await reportRegistrationError(err);
 
