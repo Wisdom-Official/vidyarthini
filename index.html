@@ -49,6 +49,17 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <!-- =========================================================================
+         MICROSOFT CLARITY TRACKING SCRIPT
+    ========================================================================== -->
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "zqtl0n3yip");
+    </script>
+
     <!-- Tailwind CSS CDN -->
     <script
       src="https://js-de.sentry-cdn.com/394fe868c348447eaa2f85ca9225c75d.min.js"
@@ -314,13 +325,13 @@
                     </p>
                 </div>
 
-                <form id="delegateForm" class="space-y-6" onsubmit="if(!window.__regReady){event.preventDefault();window.__regNotReady&&window.__regNotReady();return false;}">
+                <form id="delegateForm" class="space-y-6" data-clarity-unmask="true" onsubmit="if(!window.__regReady){event.preventDefault();window.__regNotReady&&window.__regNotReady();return false;}">
                     <!-- Full Name -->
                     <div>
                         <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-name">
                             Full Name <span class="text-magenta">*</span>
                         </label>
-                        <input type="text" id="reg-name" required maxlength="100" placeholder="Enter your full name" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                        <input type="text" id="reg-name" data-clarity-unmask="true" required maxlength="100" placeholder="Enter your full name" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                     </div>
 
                     <!-- Age & Phone Number Grid -->
@@ -329,13 +340,13 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-age">
                                 Age <span class="text-magenta">*</span>
                             </label>
-                            <input type="number" id="reg-age" min="5" max="100" required placeholder="e.g. 18" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="number" id="reg-age" data-clarity-unmask="true" min="5" max="100" required placeholder="e.g. 18" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                         <div>
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-phone">
                                 Phone Number (WhatsApp) <span class="text-magenta">*</span>
                             </label>
-                            <input type="tel" id="reg-phone" inputmode="numeric" maxlength="20" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="tel" id="reg-phone" data-clarity-unmask="true" inputmode="numeric" maxlength="20" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required placeholder="10-digit mobile number" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                     </div>
 
@@ -345,13 +356,13 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-place">
                                 Place / Native Town <span class="text-magenta">*</span>
                             </label>
-                            <input type="text" id="reg-place" required placeholder="Enter your place" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="text" id="reg-place" data-clarity-unmask="true" required placeholder="Enter your place" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                         <div>
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-education">
                                 Current Education / Occupation <span class="text-magenta">*</span>
                             </label>
-                            <input type="text" id="reg-education" required placeholder="e.g. Plus Two, B.Sc Computer Science" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                            <input type="text" id="reg-education" data-clarity-unmask="true" required placeholder="e.g. Plus Two, B.Sc Computer Science" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                         </div>
                     </div>
 
@@ -360,7 +371,7 @@
                         <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-campus">
                             School / College / Campus Name <span class="text-magenta">*</span>
                         </label>
-                        <input type="text" id="reg-campus" required placeholder="Enter your school or campus name" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
+                        <input type="text" id="reg-campus" data-clarity-unmask="true" required placeholder="Enter your school or campus name" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
                     </div>
 
                     <!-- MANDALAM & UNIT SELECTORS -->
@@ -369,7 +380,7 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-mandalam">
                                 Select Zone / Mandalam <span class="text-magenta">*</span>
                             </label>
-                            <select id="reg-mandalam" required onchange="handleZoneChange()" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all cursor-pointer">
+                            <select id="reg-mandalam" data-clarity-unmask="true" required onchange="handleZoneChange()" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all cursor-pointer">
                                 <option value="" disabled selected>-- Choose Mandalam --</option>
                                 <option value="VATAKARA">VATAKARA</option>
                                 <option value="BALUSSERRY">BALUSSERRY</option>
@@ -386,7 +397,7 @@
                             <label class="block text-xs sm:text-sm font-semibold text-maroon mb-1.5" for="reg-unit">
                                 Select Unit <span class="text-magenta">*</span>
                             </label>
-                            <select id="reg-unit" required disabled class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed">
+                            <select id="reg-unit" data-clarity-unmask="true" required disabled class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed">
                                 <option value="" disabled selected>-- Select Zone First --</option>
                             </select>
                         </div>
@@ -400,7 +411,7 @@
                 </form>
 
                 <!-- Feedback Message (Displays after successful registration or error with Retry option) -->
-                <div id="registrationFeedback" class="hidden mt-6 p-6 rounded-2xl text-center text-sm font-medium transition-all"></div>
+                <div id="registrationFeedback" data-clarity-unmask="true" class="hidden mt-6 p-6 rounded-2xl text-center text-sm font-medium transition-all"></div>
 
                 <!-- MAP VIEW UNDER REGISTRATION -->
                 <div class="mt-8 pt-6 border-t border-maroon/10">
@@ -741,6 +752,17 @@
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'vidyarthini-30d32';
         const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/FBYB7QTXckk71WzjfNas1G?s=cl&p=a&mlu=4&ilr=4&iam=2";
 
+        // Helper to safely send tags, events, and identity to Microsoft Clarity
+        function trackClarity(command, ...args) {
+            if (typeof window.clarity === 'function') {
+                try {
+                    window.clarity(command, ...args);
+                } catch (e) {
+                    console.warn('Clarity tracking error:', e);
+                }
+            }
+        }
+
         // =========================================================================
         // NETWORK QUALITY & SIGNAL INDICATOR CONTROLLER (Informative, Non-Blocking)
         // =========================================================================
@@ -843,7 +865,6 @@
         authenticateUser();
 
         // Best-effort error reporting matching exact Firestore Security Rules keys.
-        // Do not include names, phone numbers, or extra keys blocked by hasOnly().
         async function reportRegistrationError(error) {
             try {
                 const user = await authenticateUser();
@@ -878,6 +899,12 @@
             const unitSelect = document.getElementById('reg-unit');
             const selectedZone = mandalamSelect.value;
 
+            // Tag selected mandalam immediately in Clarity (even before submit)
+            if (selectedZone) {
+                trackClarity('set', 'mandalam', selectedZone);
+                trackClarity('event', 'mandalam_selected');
+            }
+
             unitSelect.innerHTML = '<option value="" disabled selected>-- Select Unit --</option>';
 
             if (selectedZone && window.MANDALAM_DATA[selectedZone]) {
@@ -893,6 +920,71 @@
             }
         };
 
+        // Live tracking as user fills out fields (identifies partial dropouts too!)
+        function attachClarityFieldListeners() {
+            const nameInput = document.getElementById('reg-name');
+            const ageInput = document.getElementById('reg-age');
+            const phoneInput = document.getElementById('reg-phone');
+            const placeInput = document.getElementById('reg-place');
+            const eduInput = document.getElementById('reg-education');
+            const campusInput = document.getElementById('reg-campus');
+            const unitSelect = document.getElementById('reg-unit');
+
+            if (nameInput) {
+                nameInput.addEventListener('blur', () => {
+                    const val = nameInput.value.trim();
+                    if (val) {
+                        trackClarity('set', 'user_name', val);
+                        trackClarity('identify', val, null, null, val);
+                    }
+                });
+            }
+            if (ageInput) {
+                ageInput.addEventListener('blur', () => {
+                    const val = ageInput.value.trim();
+                    if (val) trackClarity('set', 'user_age', val);
+                });
+            }
+            if (phoneInput) {
+                phoneInput.addEventListener('blur', () => {
+                    const val = phoneInput.value.trim();
+                    if (val) {
+                        trackClarity('set', 'user_phone', val);
+                        const currentName = nameInput?.value.trim() || val;
+                        trackClarity('identify', val, null, null, `${currentName} (${val})`);
+                    }
+                });
+            }
+            if (placeInput) {
+                placeInput.addEventListener('blur', () => {
+                    const val = placeInput.value.trim();
+                    if (val) trackClarity('set', 'user_place', val);
+                });
+            }
+            if (eduInput) {
+                eduInput.addEventListener('blur', () => {
+                    const val = eduInput.value.trim();
+                    if (val) trackClarity('set', 'user_education', val);
+                });
+            }
+            if (campusInput) {
+                campusInput.addEventListener('blur', () => {
+                    const val = campusInput.value.trim();
+                    if (val) trackClarity('set', 'user_campus', val);
+                });
+            }
+            if (unitSelect) {
+                unitSelect.addEventListener('change', () => {
+                    const val = unitSelect.value;
+                    if (val) {
+                        trackClarity('set', 'unit', val);
+                        trackClarity('event', 'unit_selected');
+                    }
+                });
+            }
+        }
+        attachClarityFieldListeners();
+
         // Form Submit Handler
         const delegateForm = document.getElementById('delegateForm');
         const feedback = document.getElementById('registrationFeedback');
@@ -904,8 +996,30 @@
 
             feedback.classList.add('hidden');
 
+            const name = document.getElementById('reg-name').value.trim().slice(0, 100);
+            const age = parseInt(document.getElementById('reg-age').value, 10) || 0;
+            const phone = document.getElementById('reg-phone').value.trim().slice(0, 20);
+            const place = document.getElementById('reg-place').value.trim();
+            const education = document.getElementById('reg-education').value.trim();
+            const campus = document.getElementById('reg-campus').value.trim();
+            const mandalam = document.getElementById('reg-mandalam').value;
+            const unit = document.getElementById('reg-unit').value;
+
+            // Attach full user details to Microsoft Clarity session on submit attempt
+            trackClarity('identify', phone || name, null, null, `${name} (${phone})`);
+            trackClarity('set', 'user_name', name);
+            trackClarity('set', 'user_age', String(age));
+            trackClarity('set', 'user_phone', phone);
+            trackClarity('set', 'user_place', place);
+            trackClarity('set', 'user_education', education);
+            trackClarity('set', 'user_campus', campus);
+            trackClarity('set', 'mandalam', mandalam);
+            trackClarity('set', 'unit', unit);
+            trackClarity('event', 'registration_submitted');
+
             if (!navigator.onLine) {
                 updateNetworkUI('offline');
+                trackClarity('event', 'registration_offline_blocked');
                 feedback.className = "mt-6 p-5 sm:p-6 rounded-2xl text-center bg-rose-50 text-rose-950 border border-rose-200 block shadow-sm";
                 feedback.innerHTML = `
                     <div class="flex flex-col items-center">
@@ -928,15 +1042,6 @@
             submitBtn.innerHTML = currentNetworkState === 'weak'
                 ? '<i class="fa-solid fa-spinner animate-spin"></i> <span>Slow Network — Saving Details...</span>'
                 : '<i class="fa-solid fa-spinner animate-spin"></i> <span>Saving Details...</span>';
-
-            const name = document.getElementById('reg-name').value.trim().slice(0, 100);
-            const age = parseInt(document.getElementById('reg-age').value, 10) || 0;
-            const phone = document.getElementById('reg-phone').value.trim().slice(0, 20);
-            const place = document.getElementById('reg-place').value.trim();
-            const education = document.getElementById('reg-education').value.trim();
-            const campus = document.getElementById('reg-campus').value.trim();
-            const mandalam = document.getElementById('reg-mandalam').value;
-            const unit = document.getElementById('reg-unit').value;
 
             const requestStartTime = performance.now();
 
@@ -966,6 +1071,10 @@
                     }, 20000))
                 ]);
 
+                // Mark registration success in Clarity
+                trackClarity('set', 'registration_status', 'completed');
+                trackClarity('event', 'registration_completed');
+
                 const elapsedMs = performance.now() - requestStartTime;
                 if (elapsedMs > 4000) {
                     updateNetworkUI('weak', 'Slow Signal');
@@ -986,7 +1095,7 @@
                             Thank you, <strong id="regThanksName"></strong>. Your registration details have been recorded. Please join our official WhatsApp group below for event schedules and updates.
                         </p>
                         
-                        <a href="${WHATSAPP_GROUP_URL}" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex items-center justify-center px-7 py-4 rounded-xl text-sm sm:text-base font-bold text-white bg-emerald-600 hover:bg-emerald-700 hover:scale-[1.02] active:scale-95 transition-all shadow-lg">
+                        <a href="${WHATSAPP_GROUP_URL}" target="_blank" rel="noopener noreferrer" onclick="window.clarity && window.clarity('event', 'whatsapp_group_clicked')" class="mt-6 inline-flex items-center justify-center px-7 py-4 rounded-xl text-sm sm:text-base font-bold text-white bg-emerald-600 hover:bg-emerald-700 hover:scale-[1.02] active:scale-95 transition-all shadow-lg">
                             <i class="fa-brands fa-whatsapp text-xl mr-2.5"></i>
                             <span>Join Official WhatsApp Group</span>
                         </a>
@@ -1009,6 +1118,8 @@
 
             } catch (err) {
                 console.error("Firebase Registration Error:", err);
+                trackClarity('set', 'registration_status', 'failed');
+                trackClarity('event', 'registration_failed');
                 if (window.Sentry) Sentry.captureException(err, {
                     tags: { area: 'registration', firebase_code: String(err?.code || 'unknown'), network: currentNetworkState },
                     extra: { elapsedMs: Math.round(performance.now() - requestStartTime) }
@@ -1042,11 +1153,13 @@
         });
 
         window.retryRegistrationSubmit = function() {
+            trackClarity('event', 'registration_retry_clicked');
             evaluateNetworkQuality();
             delegateForm.requestSubmit();
         };
 
         window.resetRegistrationForm = function() {
+            trackClarity('event', 'register_another_delegate_clicked');
             feedback.classList.add('hidden');
             delegateForm.classList.remove('hidden');
             evaluateNetworkQuality();
