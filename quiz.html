@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Girls Wing Daily Quiz | Wisdom Campus Wing</title>
+<meta name="theme-color" content="#9F174D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--rd:#9F174D;--rp:#D63384;--rm:#E85D9E;--rl:#F7A8C8;--rpale:#FCE7F0;--rsoft:#FFF1F6;--bg:#FFF9FC;--w:#fff;--t:#241521;--t2:#574253;--t3:#806C7A;--bd:rgba(214,51,132,.18);--gold:#B7791F;--goldl:#FFF2CC;--ok:#16834A;--bad:#B42336;--sh:0 10px 30px rgba(100,30,65,.08);--g:linear-gradient(135deg,#E85D9E,#9F174D)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:400 15px/1.55 Poppins,"Noto Sans Malayalam",system-ui,sans-serif;color:var(--t);background:var(--bg);min-height:100vh}
+button,input{font:inherit;color:inherit}
+svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+header .wrap{display:flex;align-items:center;gap:10px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0;text-decoration:none;color:var(--rd);font-weight:600;font-size:14px;line-height:1.2}
+.brand img{height:36px;width:auto}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--bd);background:var(--w);color:var(--rd);font-size:14px;font-weight:500;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn:hover{background:var(--rsoft)}.btn:active{transform:scale(.98)}
+.btn.p{background:var(--g);color:#fff;border-color:transparent}.btn.p:hover{filter:brightness(1.06)}
+.btn.sm{height:34px;padding:0 12px;font-size:13px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--rp);outline-offset:2px}
+.hero{padding:36px 0 20px;display:grid;gap:20px;grid-template-columns:1fr}
+.hero h1{font-size:clamp(26px,5.4vw,38px);line-height:1.15;font-weight:700;color:var(--rd);letter-spacing:-.01em}
+.hero p{color:var(--t2);margin-top:6px;max-width:46ch}
+.card{background:var(--w);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh);padding:20px}
+.status{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--rpale);color:var(--rd)}
+.badge i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.open{background:#E3F6EA;color:var(--ok)}.badge.up{background:var(--goldl);color:var(--gold)}.badge.closed{background:#EEE;color:#555}
+.cd{font-variant-numeric:tabular-nums;font-size:26px;font-weight:600;color:var(--t);margin-top:6px}
+.cd small{display:block;font-size:12px;font-weight:400;color:var(--t3)}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.facts span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--t2);background:var(--rsoft);border:1px solid var(--bd);padding:5px 10px;border-radius:8px}
+.facts svg{color:var(--rp)}
+.grid{display:grid;gap:16px;grid-template-columns:1fr;padding-bottom:40px}
+@media(min-width:760px){.hero{grid-template-columns:1.2fr 1fr;align-items:center}.grid{grid-template-columns:1fr 1.4fr;align-items:start}}
+.prize{display:flex;align-items:center;gap:14px;border-color:rgba(183,121,31,.35);background:linear-gradient(180deg,#fff,#FFFBEF)}
+.prize .ic{width:44px;height:44px;border-radius:12px;background:var(--goldl);color:var(--gold);display:grid;place-items:center;font-size:22px}
+.prize b{display:block;font-size:12px;color:var(--gold);font-weight:600;letter-spacing:.04em}
+.prize strong{font-size:28px;line-height:1.1;color:var(--t)}
+.prize p{font-size:12px;color:var(--t3);margin-top:4px}
+h2{font-size:16px;font-weight:600;color:var(--rd)}
+.tabs{display:inline-flex;background:var(--rsoft);border:1px solid var(--bd);border-radius:10px;padding:3px;margin:12px 0}
+.tabs button{border:0;background:none;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--w);color:var(--rd);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;font-weight:600;color:var(--t3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd)}
+td{padding:10px;border-bottom:1px solid rgba(214,51,132,.08)}
+th:first-child,td:first-child{width:48px}th:nth-child(n+3),td:nth-child(n+3){text-align:right;white-space:nowrap}
+tr.me td{background:var(--rsoft);font-weight:600}
+.rk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:13px;font-weight:600;color:var(--t2)}
+.r1{background:#FFF2CC;color:#8a5a00}.r2{background:#ECEFF3;color:#4b5563}.r3{background:#F8E1D0;color:#8a4a1f}
+.empty{text-align:center;color:var(--t3);padding:28px 10px;font-size:14px}
+.empty svg{font-size:28px;color:var(--rl);display:block;margin:0 auto 8px}
+.tw{overflow-x:auto}
+/* forms */
+.form{max-width:400px;margin:28px auto 40px}
+.form h2{font-size:20px;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:500;color:var(--t2);margin:12px 0 4px}
+input[type=text],input[type=tel],input[type=email],input[type=password]{width:100%;height:42px;border:1px solid var(--bd);border-radius:10px;padding:0 12px;background:#fff;font-size:15px}
+input:focus{outline:2px solid var(--rl);border-color:var(--rp)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--t2);margin-top:14px}
+.chk input{margin-top:3px;accent-color:var(--rp)}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+.lnk{background:none;border:0;color:var(--rd);font-size:13px;cursor:pointer;text-decoration:underline;padding:6px 0}
+/* quiz */
+.qh{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.tm{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-variant-numeric:tabular-nums;padding:5px 12px;border-radius:99px;background:var(--rpale);color:var(--rd)}
+.tm.warn{background:#FFF0D1;color:#9a5b00}
+.bar{height:5px;background:var(--rpale);border-radius:9px;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.q{font-size:18px;font-weight:500;line-height:1.45;margin-bottom:14px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:48px;padding:10px 14px;margin-top:8px;border:1px solid var(--bd);border-radius:12px;background:#fff;cursor:pointer;transition:.15s}
+.opt:hover{background:var(--rsoft)}
+.opt b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);font-size:12px;color:var(--t3);flex:none}
+.opt[aria-checked=true]{background:var(--rpale);border-color:var(--rp)}.opt[aria-checked=true] b{background:var(--rp);color:#fff;border-color:var(--rp)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.done{text-align:center;max-width:380px;margin:50px auto}
+.done .ok{width:56px;height:56px;border-radius:50%;background:#E3F6EA;color:var(--ok);display:grid;place-items:center;margin:0 auto 14px;font-size:28px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--t);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:50}.toast.on{opacity:1}
+footer{border-top:1px solid var(--bd);padding:18px 0;text-align:center;font-size:12px;color:var(--t3)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="./"><img id="logo" src="data:image/png;base64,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" alt="Wisdom Girls"><span data-t="brand">Girls Wing Daily Quiz</span></a>
+  <button class="btn sm" id="lang" aria-label="Language">മലയാളം</button>
+  <button class="btn sm p" id="authBtn" data-t="login">Login</button>
+</div></header>
+
+<main id="home">
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <h1 data-t="title">Girls Wing Daily Quiz</h1>
+      <p data-t="sub">Five questions. Three minutes. One attempt a day.</p>
+      <div class="facts">
+        <span><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span data-t="f1">5 questions</span></span>
+        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="f2">3 minutes</span></span>
+        <span><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span data-t="f3">No negative marks</span></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="status"><span class="badge" id="badge"><i></i><span id="badgeT">...</span></span><span id="dayLbl" style="font-size:13px;color:var(--t3)"></span></div>
+      <div class="cd" id="cd">--:--:--<small id="cdL"></small></div>
+      <div style="margin-top:14px"><button class="btn p" id="cta" disabled data-t="login">Login</button></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="card prize">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg></div>
+      <div><b data-t="prize">FIRST PRIZE</b><strong id="prizeAmt">&#8377;5,000</strong><p data-t="prizeN">Winner is contacted using registered details.</p></div>
+    </div>
+    <div class="card">
+      <h2 data-t="lb">Leaderboard</h2>
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="day" data-t="today">Daily</button><button role="tab" aria-selected="false" data-tab="all" data-t="overall">Overall</button></div>
+      <div class="tw" id="lbBody"></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<main id="auth" hidden><div class="wrap"><form class="card form" id="form" novalidate></form></div></main>
+
+<main id="quiz" hidden><div class="wrap" style="max-width:600px">
+  <div class="qh"><span id="qn" style="font-size:13px;color:var(--t3)"></span><span class="tm" id="tm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="tmT">03:00</span></span></div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="card"><div class="q" id="qt"></div><div id="opts" role="radiogroup"></div>
+    <div class="nav"><button class="btn" id="prev" data-t="prev">Previous</button><button class="btn p" id="next" data-t="next">Next</button></div></div>
+</div></main>
+
+<main id="done" hidden><div class="wrap"><div class="done card">
+  <div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>
+  <h2 style="font-size:20px" data-t="sent">Answers submitted</h2>
+  <p style="color:var(--t2);margin:6px 0 16px" data-t="sentN">Scores appear on the leaderboard after the day is graded.</p>
+  <button class="btn p" id="backHome" data-t="home">Back to home</button>
+</div></div></main>
+
+<footer><div class="wrap">Wisdom Campus Wing &middot; Girls Wing</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,collection,query,where,orderBy,limit,serverTimestamp,Timestamp,writeBatch}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app=initializeApp({apiKey:"AIzaSyB8N8SLSTMSfcKsB3KdYlmnsY1WrKmZLQM",authDomain:"pre-programme.firebaseapp.com",projectId:"pre-programme",storageBucket:"pre-programme.firebasestorage.app",messagingSenderId:"152755623649",appId:"1:152755623649:web:96dd29d56a6c571dadc9a0"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* ---------- language ---------- */
+const T={en:{brand:"Girls Wing Daily Quiz",title:"Girls Wing Daily Quiz",sub:"Five questions. Three minutes. One attempt a day.",f1:"5 questions",f2:"3 minutes",f3:"No negative marks",prize:"FIRST PRIZE",prizeN:"Winner is contacted using registered details.",lb:"Leaderboard",today:"Daily",overall:"Overall",login:"Login",logout:"Logout",register:"Register",start:"Start quiz",resume:"Resume quiz",submitted:"Submitted",prev:"Previous",next:"Next",submit:"Submit answers",sent:"Answers submitted",sentN:"Scores appear on the leaderboard after the day is graded.",home:"Back to home",none:"No quiz published",up:"Opens soon",open:"Open now",closed:"Closed",opensIn:"Opens in",closesIn:"Closes in",rank:"Rank",name:"Name",score:"Score",time:"Time",days:"Days",total:"Total",noLb:"No results yet",lbHide:"The leaderboard opens when Day 2 begins.",fn:"Full name",ph:"Mobile number",em:"Email",pw:"Password",pw2:"Confirm password",consent:"I agree to my name, phone and email being used for this quiz and leaderboard.",noacc:"New here? Register",haveacc:"Have an account? Login",forgot:"Forgot password",resetSent:"If that email is registered, a reset link is on its way.",bad:"Something went wrong. Please try again.",net:"Unable to connect. Check your internet connection.",leave:"The timer keeps running if you leave. Continue?",conf:"unanswered. Submit now?",paused:"Your account has been paused. Please contact the organisers."},
+ml:{brand:"ഗേൾസ് വിങ് ഡെയ്‌ലി ക്വിസ്",title:"ഗേൾസ് വിങ് ഡെയ്‌ലി ക്വിസ്",sub:"അഞ്ച് ചോദ്യങ്ങൾ. മൂന്ന് മിനിറ്റ്. ദിവസവും ഒരു അവസരം.",f1:"5 ചോദ്യങ്ങൾ",f2:"3 മിനിറ്റ്",f3:"നെഗറ്റീവ് മാർക്കില്ല",prize:"ഒന്നാം സമ്മാനം",prizeN:"വിജയിയെ രജിസ്റ്റർ ചെയ്ത വിവരങ്ങൾ വഴി ബന്ധപ്പെടും.",lb:"ലീഡർബോർഡ്",today:"ഇന്ന്",overall:"ആകെ",login:"ലോഗിൻ",logout:"ലോഗൗട്ട്",register:"രജിസ്റ്റർ",start:"ക്വിസ് തുടങ്ങുക",resume:"തുടരുക",submitted:"സമർപ്പിച്ചു",prev:"മുമ്പത്തേത്",next:"അടുത്തത്",submit:"ഉത്തരങ്ങൾ സമർപ്പിക്കുക",sent:"ഉത്തരങ്ങൾ സമർപ്പിച്ചു",sentN:"ദിവസം വിലയിരുത്തിയ ശേഷം സ്കോർ ലീഡർബോർഡിൽ കാണാം.",home:"ഹോമിലേക്ക്",none:"ക്വിസ് പ്രസിദ്ധീകരിച്ചിട്ടില്ല",up:"ഉടൻ തുടങ്ങും",open:"ഇപ്പോൾ തുറന്നിരിക്കുന്നു",closed:"അവസാനിച്ചു",opensIn:"തുടങ്ങാൻ",closesIn:"അവസാനിക്കാൻ",rank:"റാങ്ക്",name:"പേര്",score:"സ്കോർ",time:"സമയം",days:"ദിവസം",total:"ആകെ",noLb:"ഫലങ്ങൾ ഇതുവരെ ഇല്ല",lbHide:"രണ്ടാം ദിവസം തുടങ്ങുമ്പോൾ ലീഡർബോർഡ് തുറക്കും.",fn:"പൂർണ്ണ പേര്",ph:"മൊബൈൽ നമ്പർ",em:"ഇമെയിൽ",pw:"പാസ്‌വേഡ്",pw2:"പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക",consent:"എന്റെ പേര്, ഫോൺ, ഇമെയിൽ ഈ ക്വിസിനും ലീഡർബോർഡിനും ഉപയോഗിക്കുന്നതിന് ഞാൻ സമ്മതിക്കുന്നു.",noacc:"പുതിയതാണോ? രജിസ്റ്റർ ചെയ്യുക",haveacc:"അക്കൗണ്ട് ഉണ്ടോ? ലോഗിൻ",forgot:"പാസ്‌വേഡ് മറന്നു",resetSent:"ഇമെയിൽ രജിസ്റ്റർ ചെയ്തതാണെങ്കിൽ റീസെറ്റ് ലിങ്ക് അയച്ചിട്ടുണ്ട്.",bad:"എന്തോ പിഴവ് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.",net:"കണക്ട് ചെയ്യാൻ കഴിയുന്നില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക.",leave:"പുറത്തുപോയാലും ടൈമർ തുടരും. തുടരട്ടെ?",conf:"എണ്ണം ഉത്തരം നൽകിയിട്ടില്ല. സമർപ്പിക്കട്ടെ?",paused:"നിങ്ങളുടെ അക്കൗണ്ട് താൽക്കാലികമായി നിർത്തിയിരിക്കുന്നു. സംഘാടകരെ ബന്ധപ്പെടുക."}};
+let lang=localStorage.lang||"en";const t=k=>T[lang][k]||T.en[k]||k;
+function applyLang(){document.documentElement.lang=lang;$$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("#lang").textContent=lang==="en"?"മലയാളം":"English";paintAuthBtn();paintStatus();paintLb();if(!$("#auth").hidden)drawForm(mode)}
+$("#lang").onclick=()=>{lang=lang==="en"?"ml":"en";localStorage.lang=lang;applyLang()};
+
+/* ---------- helpers ---------- */
+const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),3200)};
+const show=id=>{["home","auth","quiz","done"].forEach(v=>$("#"+v).hidden=v!==id);scrollTo(0,0)};
+const pad=n=>String(n).padStart(2,"0");
+const fmt=s=>{s=Math.max(0,s|0);const h=s/3600|0;return(h?pad(h)+":":"")+pad(s%3600/60|0)+":"+pad(s%60)};
+const dur=ms=>fmt(ms/1000);
+const money=n=>"\u20B9"+Number(n).toLocaleString("en-IN");
+const msg=e=>{const c=e&&e.code||"";if(/network/.test(c))return t("net");if(/email-already/.test(c))return lang==="en"?"This email is already registered.":"ഈ ഇമെയിൽ ഇതിനകം രജിസ്റ്റർ ചെയ്തതാണ്.";if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c))return lang==="en"?"Incorrect email or password.":"ഇമെയിലോ പാസ്‌വേഡോ തെറ്റാണ്.";return e&&e.custom||t("bad")};
+const maskName=n=>{const p=n.trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1][0].toUpperCase()+".":p[0]};
+
+/* ---------- state ---------- */
+let user=null,profile=null,settings={},day=null,attempt=null,tickId=null,qs=[],ans={},cur=0,tab="day",lbData={day:null,all:null};
+
+/* ---------- auth ---------- */
+let mode="login";
+function paintAuthBtn(){$("#authBtn").textContent=user?t("logout"):t("login")}
+$("#authBtn").onclick=async()=>{if(user){await signOut(auth);show("home")}else{mode="login";drawForm("login");show("auth")}};
+function drawForm(m){mode=m;const f=$("#form"),R=m==="register";
+f.innerHTML=`<h2>${t(R?"register":"login")}</h2>
+${R?`<label for="fn">${t("fn")}</label><input id="fn" type="text" autocomplete="name"><label for="ph">${t("ph")}</label><input id="ph" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national">`:""}
+<label for="em">${t("em")}</label><input id="em" type="email" autocomplete="email">
+<label for="pw">${t("pw")}</label><input id="pw" type="password" autocomplete="${R?"new":"current"}-password">
+${R?`<label for="pw2">${t("pw2")}</label><input id="pw2" type="password" autocomplete="new-password"><label class="chk"><input id="cn" type="checkbox"><span>${t("consent")}</span></label>`:""}
+<div class="err" id="er" role="alert"></div>
+<button class="btn p" style="width:100%" id="go">${t(R?"register":"login")}</button>
+<div style="display:flex;justify-content:space-between;margin-top:8px">
+<button type="button" class="lnk" id="sw">${t(R?"haveacc":"noacc")}</button>${R?"":`<button type="button" class="lnk" id="fg">${t("forgot")}</button>`}</div>`;
+$("#sw").onclick=()=>drawForm(R?"login":"register");
+if($("#fg"))$("#fg").onclick=async()=>{const e=$("#em").value.trim();if(!e)return $("#er").textContent=t("em");try{await sendPasswordResetEmail(auth,e)}catch{}$("#er").style.color="var(--ok)";$("#er").textContent=t("resetSent")};
+f.onsubmit=async ev=>{ev.preventDefault();const b=$("#go"),er=$("#er");er.style.color="";er.textContent="";b.disabled=true;
+ try{R?await doRegister():await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value);show("home")}
+ catch(e){er.textContent=msg(e)}b.disabled=false}}
+async function doRegister(){
+ const n=$("#fn").value.trim(),p=$("#ph").value.replace(/\D/g,""),e=$("#em").value.trim(),w=$("#pw").value,bad=m=>{throw{custom:m}};
+ if(n.length<2)bad(lang==="en"?"Enter your full name.":"പൂർണ്ണ പേര് നൽകുക.");
+ if(!/^[6-9]\d{9}$/.test(p))bad(lang==="en"?"Enter a valid 10-digit mobile number.":"ശരിയായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.");
+ if(w.length<8)bad(lang==="en"?"Password needs at least 8 characters.":"പാസ്‌വേഡിന് കുറഞ്ഞത് 8 അക്ഷരം വേണം.");
+ if(w!==$("#pw2").value)bad(lang==="en"?"Passwords do not match.":"പാസ്‌വേഡുകൾ പൊരുത്തപ്പെടുന്നില്ല.");
+ if(!$("#cn").checked)bad(lang==="en"?"Please accept the consent.":"സമ്മതം നൽകുക.");
+ const ph="+91"+p;
+ if((await getDoc(doc(db,"phoneIndex",ph))).exists())bad(lang==="en"?"This phone number is already registered.":"ഈ ഫോൺ നമ്പർ ഇതിനകം രജിസ്റ്റർ ചെയ്തതാണ്.");
+ const c=await createUserWithEmailAndPassword(auth,e,w),u=c.user.uid,b=writeBatch(db);
+ b.set(doc(db,"users",u),{fullName:n,displayName:maskName(n),phone:ph,email:e,role:"participant",active:true,language:lang,createdAt:serverTimestamp(),consentAt:serverTimestamp()});
+ b.set(doc(db,"phoneIndex",ph),{uid:u,createdAt:serverTimestamp()});
+ await b.commit()}
+
+onAuthStateChanged(auth,async u=>{user=u;profile=null;attempt=null;
+ if(u){try{const s=await getDoc(doc(db,"users",u.uid));profile=s.exists()?s.data():null;
+  if(profile&&profile.active===false){toast(t("paused"));await signOut(auth);return}}catch{}}
+ paintAuthBtn();await loadDay();paintStatus()});
+
+/* ---------- day + status ---------- */
+async function loadSettings(){try{const s=await getDoc(doc(db,"settings","app"));settings=s.exists()?s.data():{}}catch{settings={}}
+ $("#prizeAmt").textContent=money(settings.prizeAmount||5000);$("#prize").parentElement}
+async function loadDay(){
+ try{const s=await getDocs(query(collection(db,"quizDays"),where("status","in",["published","closed"]),orderBy("opensAt","desc"),limit(5)));
+  const all=s.docs.map(d=>({id:d.id,...d.data()})),now=Date.now();
+  day=all.find(d=>d.status==="published"&&d.opensAt.toMillis()<=now&&now<d.opensAt.toMillis()+d.durationSeconds*1000)
+   ||[...all].reverse().find(d=>d.status==="published"&&d.opensAt.toMillis()>now)||all[0]||null;
+  if(day&&user){const a=await getDoc(doc(db,"attempts",day.id+"_"+user.uid));attempt=a.exists()?a.data():null}
+ }catch(e){day=null;toast(msg(e))}
+ loadLb()}
+function state(){if(!day)return"none";const n=Date.now(),o=day.opensAt.toMillis(),c=o+day.durationSeconds*1000;
+ return day.status==="closed"||n>=c?"closed":n<o?"up":"open"}
+function paintStatus(){const s=state(),b=$("#badge");b.className="badge "+(s==="open"?"open":s==="up"?"up":s==="closed"?"closed":"");
+ $("#badgeT").textContent=t(s);$("#dayLbl").textContent=day?(lang==="en"?"Day ":"ദിവസം ")+day.dayNumber:"";
+ const c=$("#cta");c.disabled=false;c.onclick=null;
+ if(!user){c.textContent=t("register");c.onclick=()=>{drawForm("register");show("auth")}}
+ else if(attempt&&attempt.submittedAt){c.textContent=t("submitted");c.disabled=true}
+ else if(s==="open"){c.textContent=t(attempt?"resume":"start");c.onclick=startQuiz}
+ else{c.textContent=t("start");c.disabled=true}
+ tickCd()}
+function tickCd(){clearInterval(tickId);const f=()=>{const s=state(),e=$("#cd"),L=$("#cdL");
+  if(!day||s==="closed"||s==="none"){e.firstChild.textContent="--:--";L.textContent="";return}
+  const tgt=s==="up"?day.opensAt.toMillis():day.opensAt.toMillis()+day.durationSeconds*1000;
+  e.firstChild.textContent=fmt((tgt-Date.now())/1000);L.textContent=t(s==="up"?"opensIn":"closesIn");
+  if(tgt<=Date.now()){paintStatus()}};f();tickId=setInterval(f,1000)}
+
+/* ---------- leaderboard ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;$$("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));paintLb()});
+async function loadLb(){lbData={day:null,all:null};const from=settings.leaderboardVisibleFromDay||2;
+ try{const ds=await getDocs(query(collection(db,"quizDays"),where("graded","==",true),orderBy("opensAt","desc"),limit(1)));
+  if(!ds.empty){const d=ds.docs[0];lbData.dn=d.data().dayNumber;
+   if(d.data().dayNumber>=from-0){const r=await getDocs(query(collection(db,"standingsByDay"),where("dayId","==",d.id)));
+    lbData.day=r.docs.map(x=>x.data()).sort((a,b)=>b.score-a.score||a.durationUsedMs-b.durationUsedMs)}
+   const o=await getDocs(collection(db,"standings"));
+   lbData.all=o.docs.map(x=>x.data()).sort((a,b)=>b.totalScore-a.totalScore||a.totalTimeMs-b.totalTimeMs)}
+ }catch{}
+ paintLb()}
+function paintLb(){const box=$("#lbBody"),rows=lbData[tab];
+ if(!rows||!rows.length){box.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>${t("noLb")}</div>`;return}
+ const D=tab==="day",me=user&&user.uid;
+ box.innerHTML=`<table><thead><tr><th>${t("rank")}</th><th>${t("name")}</th><th>${t(D?"score":"days")}</th><th>${t(D?"time":"total")}</th></tr></thead><tbody>`+
+ rows.slice(0,50).map((r,i)=>`<tr class="${r.uid===me?"me":""}"><td><span class="rk ${i<3?"r"+(i+1):""}">${i+1}</span></td><td>${esc(r.displayName)}</td><td>${D?r.score+"/"+r.maxScore:r.daysPlayed}</td><td>${D?dur(r.durationUsedMs):r.totalScore}</td></tr>`).join("")+"</tbody></table>"}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- quiz ---------- */
+const key=()=>"ans_"+day.id+"_"+user.uid;
+async function startQuiz(){const b=$("#cta");b.disabled=true;
+ try{const ref=doc(db,"attempts",day.id+"_"+user.uid),ex=await getDoc(ref);
+  if(ex.exists()){attempt=ex.data();if(attempt.submittedAt){paintStatus();return}}
+  else{const now=Date.now(),end=Math.min(now+day.durationSeconds*1000,day.opensAt.toMillis()+day.durationSeconds*1000+0);
+   const dl=Math.min(now+(settings.quizDurationSeconds||180)*1000,end);
+   attempt={uid:user.uid,dayId:day.id,dayNumber:day.dayNumber,startedAt:Timestamp.now(),expiresAt:Timestamp.fromMillis(dl),answers:{},graded:false};
+   await setDoc(ref,{...attempt,startedAt:serverTimestamp()})}
+  const q=await getDocs(query(collection(db,"quizDays",day.id,"questions"),orderBy("order")));
+  qs=q.docs.map(d=>({id:d.id,...d.data()}));ans=JSON.parse(localStorage[key()]||"{}");cur=0;
+  show("quiz");drawQ();runTimer()}
+ catch(e){toast(msg(e));b.disabled=false}}
+function drawQ(){const q=qs[cur],L="abcd";$("#qn").textContent=(lang==="en"?"Question ":"ചോദ്യം ")+(cur+1)+" / "+qs.length;
+ $("#pb").style.width=(cur+1)/qs.length*100+"%";$("#qt").textContent=(lang==="ml"&&q.text.ml)||q.text.en;
+ $("#opts").innerHTML=q.options.map((o,i)=>`<button class="opt" role="radio" aria-checked="${ans[q.id]===L[i]}" data-o="${L[i]}"><b>${L[i].toUpperCase()}</b><span>${esc(o)}</span></button>`).join("");
+ $$(".opt").forEach(b=>b.onclick=()=>{ans[q.id]=b.dataset.o;localStorage[key()]=JSON.stringify(ans);drawQ()});
+ $("#prev").disabled=cur===0;const last=cur===qs.length-1,n=$("#next");n.textContent=t(last?"submit":"next");n.onclick=last?()=>{const un=qs.length-Object.keys(ans).length;if(!un||confirm(un+" "+t("conf")))submit(false)}:()=>{cur++;drawQ()}}
+$("#prev").onclick=()=>{if(cur>0){cur--;drawQ()}};
+function runTimer(){clearInterval(tickId);const f=()=>{const s=(attempt.expiresAt.toMillis()-Date.now())/1000;$("#tmT").textContent=fmt(s);$("#tm").classList.toggle("warn",s<=30);if(s<=0){clearInterval(tickId);submit(true)}};f();tickId=setInterval(f,1000)}
+let sending=false;
+async function submit(auto){if(sending)return;sending=true;clearInterval(tickId);
+ try{const st=attempt.startedAt.toMillis?attempt.startedAt.toMillis():Date.now();
+  await updateDoc(doc(db,"attempts",day.id+"_"+user.uid),{answers:ans,submittedAt:serverTimestamp(),durationUsedMs:Math.min(Date.now()-st,day.durationSeconds*1000),autoSubmitted:!!auto});
+  localStorage.removeItem(key());attempt={...attempt,submittedAt:1};show("done");paintStatus()}
+ catch(e){toast(t("net")+" "+(lang==="en"?"Answers are saved on this device. Retrying.":"ഉത്തരങ്ങൾ ഈ ഉപകരണത്തിൽ സേവ് ചെയ്തു. വീണ്ടും ശ്രമിക്കുന്നു."));sending=false;setTimeout(()=>submit(auto),5000)}}
+$("#backHome").onclick=()=>{show("home");loadDay().then(paintStatus)};
+addEventListener("beforeunload",e=>{if(!$("#quiz").hidden){e.preventDefault();e.returnValue=t("leave")}});
+
+applyLang();await loadSettings();
+</script>
+</body>
+</html>
