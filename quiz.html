@@ -175,7 +175,7 @@ const msg=e=>{const c=e&&e.code||"";if(/network/.test(c))return t("net");if(/ema
 const maskName=n=>{const p=n.trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1][0].toUpperCase()+".":p[0]};
 
 /* ---------- state ---------- */
-let user=null,profile=null,settings={},day=null,attempt=null,tickId=null,qs=[],ans={},cur=0,tab="day",lbData={day:null,all:null};
+let dayList=[],user=null,profile=null,settings={},day=null,attempt=null,tickId=null,qs=[],ans={},cur=0,tab="day",lbData={day:null,all:null};
 
 /* ---------- auth ---------- */
 let mode="login";
@@ -217,16 +217,18 @@ onAuthStateChanged(auth,async u=>{user=u;profile=null;attempt=null;
 
 /* ---------- day + status ---------- */
 async function loadSettings(){try{const s=await getDoc(doc(db,"settings","app"));settings=s.exists()?s.data():{}}catch{settings={}}
- $("#prizeAmt").textContent=money(settings.prizeAmount||5000);$("#prize").parentElement}
+ $("#prizeAmt").textContent=money(settings.prizeAmount||5000)}
 async function loadDay(){
- try{const s=await getDocs(query(collection(db,"quizDays"),where("status","in",["published","closed"]),orderBy("opensAt","desc"),limit(5)));
-  const all=s.docs.map(d=>({id:d.id,...d.data()})),now=Date.now();
-  day=all.find(d=>d.status==="published"&&d.opensAt.toMillis()<=now&&now<d.opensAt.toMillis()+d.durationSeconds*1000)
-   ||[...all].reverse().find(d=>d.status==="published"&&d.opensAt.toMillis()>now)||all[0]||null;
-  if(day&&user){const a=await getDoc(doc(db,"attempts",day.id+"_"+user.uid));attempt=a.exists()?a.data():null}
- }catch(e){day=null;toast(msg(e))}
+ await loadSettings();
+ try{const q=await getDocs(query(collection(db,"quizDays"),orderBy("opensAt","desc"),limit(10)));
+  dayList=q.docs.map(d=>({id:d.id,...d.data()})).filter(d=>d.status!=="draft");
+  const now=Date.now(),W=864e5;
+  day=dayList.find(d=>d.status==="published"&&d.opensAt.toMillis()<=now&&now<d.opensAt.toMillis()+W)
+   ||[...dayList].reverse().find(d=>d.status==="published"&&d.opensAt.toMillis()>now)||dayList[0]||null;
+ }catch(e){day=null;dayList=[];toast(msg(e))}
+ if(day&&user){try{const a=await getDoc(doc(db,"attempts",day.id+"_"+user.uid));attempt=a.exists()?a.data():null}catch{attempt=null}}
  loadLb()}
-function state(){if(!day)return"none";const n=Date.now(),o=day.opensAt.toMillis(),c=o+day.durationSeconds*1000;
+function state(){if(!day)return"none";const n=Date.now(),o=day.opensAt.toMillis(),c=o+864e5;
  return day.status==="closed"||n>=c?"closed":n<o?"up":"open"}
 function paintStatus(){const s=state(),b=$("#badge");b.className="badge "+(s==="open"?"open":s==="up"?"up":s==="closed"?"closed":"");
  $("#badgeT").textContent=t(s);$("#dayLbl").textContent=day?(lang==="en"?"Day ":"ദിവസം ")+day.dayNumber:"";
@@ -238,23 +240,22 @@ function paintStatus(){const s=state(),b=$("#badge");b.className="badge "+(s==="
  tickCd()}
 function tickCd(){clearInterval(tickId);const f=()=>{const s=state(),e=$("#cd"),L=$("#cdL");
   if(!day||s==="closed"||s==="none"){e.firstChild.textContent="--:--";L.textContent="";return}
-  const tgt=s==="up"?day.opensAt.toMillis():day.opensAt.toMillis()+day.durationSeconds*1000;
+  const tgt=s==="up"?day.opensAt.toMillis():day.opensAt.toMillis()+864e5;
   e.firstChild.textContent=fmt((tgt-Date.now())/1000);L.textContent=t(s==="up"?"opensIn":"closesIn");
   if(tgt<=Date.now()){paintStatus()}};f();tickId=setInterval(f,1000)}
 
 /* ---------- leaderboard ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;$$("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));paintLb()});
-async function loadLb(){lbData={day:null,all:null};const from=settings.leaderboardVisibleFromDay||2;
- try{const ds=await getDocs(query(collection(db,"quizDays"),where("graded","==",true),orderBy("opensAt","desc"),limit(1)));
-  if(!ds.empty){const d=ds.docs[0];lbData.dn=d.data().dayNumber;
-   if(d.data().dayNumber>=from-0){const r=await getDocs(query(collection(db,"standingsByDay"),where("dayId","==",d.id)));
-    lbData.day=r.docs.map(x=>x.data()).sort((a,b)=>b.score-a.score||a.durationUsedMs-b.durationUsedMs)}
-   const o=await getDocs(collection(db,"standings"));
-   lbData.all=o.docs.map(x=>x.data()).sort((a,b)=>b.totalScore-a.totalScore||a.totalTimeMs-b.totalTimeMs)}
- }catch{}
+async function loadLb(){lbData={day:null,all:null,hidden:false};const from=settings.leaderboardVisibleFromDay||2,now=Date.now();
+ if(!dayList.some(d=>d.dayNumber>=from&&d.opensAt.toMillis()<=now)){lbData.hidden=true;paintLb();return}
+ try{const g=dayList.find(d=>d.graded);
+  if(g){const r=await getDocs(query(collection(db,"standingsByDay"),where("dayId","==",g.id)));
+   lbData.day=r.docs.map(x=>x.data()).sort((a,b)=>b.score-a.score||a.durationUsedMs-b.durationUsedMs)}
+  const o=await getDocs(collection(db,"standings"));
+  lbData.all=o.docs.map(x=>x.data()).sort((a,b)=>b.totalScore-a.totalScore||a.totalTimeMs-b.totalTimeMs)}catch{}
  paintLb()}
 function paintLb(){const box=$("#lbBody"),rows=lbData[tab];
- if(!rows||!rows.length){box.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>${t("noLb")}</div>`;return}
+ if(!rows||!rows.length){box.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>${t(lbData.hidden?"lbHide":"noLb")}</div>`;return}
  const D=tab==="day",me=user&&user.uid;
  box.innerHTML=`<table><thead><tr><th>${t("rank")}</th><th>${t("name")}</th><th>${t(D?"score":"days")}</th><th>${t(D?"time":"total")}</th></tr></thead><tbody>`+
  rows.slice(0,50).map((r,i)=>`<tr class="${r.uid===me?"me":""}"><td><span class="rk ${i<3?"r"+(i+1):""}">${i+1}</span></td><td>${esc(r.displayName)}</td><td>${D?r.score+"/"+r.maxScore:r.daysPlayed}</td><td>${D?dur(r.durationUsedMs):r.totalScore}</td></tr>`).join("")+"</tbody></table>"}
@@ -265,8 +266,7 @@ const key=()=>"ans_"+day.id+"_"+user.uid;
 async function startQuiz(){const b=$("#cta");b.disabled=true;
  try{const ref=doc(db,"attempts",day.id+"_"+user.uid),ex=await getDoc(ref);
   if(ex.exists()){attempt=ex.data();if(attempt.submittedAt){paintStatus();return}}
-  else{const now=Date.now(),end=Math.min(now+day.durationSeconds*1000,day.opensAt.toMillis()+day.durationSeconds*1000+0);
-   const dl=Math.min(now+(settings.quizDurationSeconds||180)*1000,end);
+  else{const now=Date.now(),dl=Math.min(now+day.durationSeconds*1000,day.opensAt.toMillis()+864e5);
    attempt={uid:user.uid,dayId:day.id,dayNumber:day.dayNumber,startedAt:Timestamp.now(),expiresAt:Timestamp.fromMillis(dl),answers:{},graded:false};
    await setDoc(ref,{...attempt,startedAt:serverTimestamp()})}
   const q=await getDocs(query(collection(db,"quizDays",day.id,"questions"),orderBy("order")));
@@ -289,7 +289,7 @@ async function submit(auto){if(sending)return;sending=true;clearInterval(tickId)
 $("#backHome").onclick=()=>{show("home");loadDay().then(paintStatus)};
 addEventListener("beforeunload",e=>{if(!$("#quiz").hidden){e.preventDefault();e.returnValue=t("leave")}});
 
-applyLang();await loadSettings();
+applyLang();
 </script>
 </body>
 </html>
