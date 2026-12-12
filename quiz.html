@@ -171,7 +171,7 @@ const pad=n=>String(n).padStart(2,"0");
 const fmt=s=>{s=Math.max(0,s|0);const h=s/3600|0;return(h?pad(h)+":":"")+pad(s%3600/60|0)+":"+pad(s%60)};
 const dur=ms=>fmt(ms/1000);
 const money=n=>"\u20B9"+Number(n).toLocaleString("en-IN");
-const msg=e=>{const c=e&&e.code||"";if(/network/.test(c))return t("net");if(/email-already/.test(c))return lang==="en"?"This email is already registered.":"ഈ ഇമെയിൽ ഇതിനകം രജിസ്റ്റർ ചെയ്തതാണ്.";if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c))return lang==="en"?"Incorrect email or password.":"ഇമെയിലോ പാസ്‌വേഡോ തെറ്റാണ്.";return e&&e.custom||t("bad")};
+const msg=e=>{const c=e&&e.code||"";if(/network/.test(c))return t("net");if(/email-already/.test(c))return lang==="en"?"This email is already registered.":"ഈ ഇമെയിൽ ഇതിനകം രജിസ്റ്റർ ചെയ്തതാണ്.";if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c))return lang==="en"?"Incorrect email or password.":"ഇമെയിലോ പാസ്‌വേഡോ തെറ്റാണ്.";return e&&e.custom||t("bad")+(e&&e.code?" ["+e.code+"]":"")};
 const maskName=n=>{const p=n.trim().split(/\s+/);return p.length>1?p[0]+" "+p[p.length-1][0].toUpperCase()+".":p[0]};
 
 /* ---------- state ---------- */
@@ -193,9 +193,9 @@ ${R?`<label for="pw2">${t("pw2")}</label><input id="pw2" type="password" autocom
 <button type="button" class="lnk" id="sw">${t(R?"haveacc":"noacc")}</button>${R?"":`<button type="button" class="lnk" id="fg">${t("forgot")}</button>`}</div>`;
 $("#sw").onclick=()=>drawForm(R?"login":"register");
 if($("#fg"))$("#fg").onclick=async()=>{const e=$("#em").value.trim();if(!e)return $("#er").textContent=t("em");try{await sendPasswordResetEmail(auth,e)}catch{}$("#er").style.color="var(--ok)";$("#er").textContent=t("resetSent")};
-f.onsubmit=async ev=>{ev.preventDefault();const b=$("#go"),er=$("#er");er.style.color="";er.textContent="";b.disabled=true;
+f.onsubmit=async ev=>{ev.preventDefault();const b=$("#go"),er=$("#er");er.style.color="";er.textContent="";b.disabled=true;b.textContent="...";
  try{R?await doRegister():await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value);show("home")}
- catch(e){er.textContent=msg(e)}b.disabled=false}}
+ catch(e){er.textContent=msg(e)}b.disabled=false;b.textContent=t(R?"register":"login")}}
 async function doRegister(){
  const n=$("#fn").value.trim(),p=$("#ph").value.replace(/\D/g,""),e=$("#em").value.trim(),w=$("#pw").value,bad=m=>{throw{custom:m}};
  if(n.length<2)bad(lang==="en"?"Enter your full name.":"പൂർണ്ണ പേര് നൽകുക.");
@@ -219,7 +219,7 @@ onAuthStateChanged(auth,async u=>{user=u;profile=null;attempt=null;
 async function loadSettings(){try{const s=await getDoc(doc(db,"settings","app"));settings=s.exists()?s.data():{}}catch{settings={}}
  $("#prizeAmt").textContent=money(settings.prizeAmount||5000)}
 async function loadDay(){
- await loadSettings();
+ const sp=loadSettings();
  try{const q=await getDocs(query(collection(db,"quizDays"),orderBy("opensAt","desc"),limit(10)));
   dayList=q.docs.map(d=>({id:d.id,...d.data()})).filter(d=>d.status!=="draft");
   const now=Date.now(),W=864e5;
@@ -227,7 +227,7 @@ async function loadDay(){
    ||[...dayList].reverse().find(d=>d.status==="published"&&d.opensAt.toMillis()>now)||dayList[0]||null;
  }catch(e){day=null;dayList=[];toast(msg(e))}
  if(day&&user){try{const a=await getDoc(doc(db,"attempts",day.id+"_"+user.uid));attempt=a.exists()?a.data():null}catch{attempt=null}}
- loadLb()}
+ await sp;loadLb()}
 function state(){if(!day)return"none";const n=Date.now(),o=day.opensAt.toMillis(),c=o+864e5;
  return day.status==="closed"||n>=c?"closed":n<o?"up":"open"}
 function paintStatus(){const s=state(),b=$("#badge");b.className="badge "+(s==="open"?"open":s==="up"?"up":s==="closed"?"closed":"");
@@ -264,8 +264,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 /* ---------- quiz ---------- */
 const key=()=>"ans_"+day.id+"_"+user.uid;
 async function startQuiz(){const b=$("#cta");b.disabled=true;
- try{const ref=doc(db,"attempts",day.id+"_"+user.uid),ex=await getDoc(ref);
-  if(ex.exists()){attempt=ex.data();if(attempt.submittedAt){paintStatus();return}}
+ try{const ref=doc(db,"attempts",day.id+"_"+user.uid);let ex=null;try{ex=await getDoc(ref)}catch{}
+  if(ex&&ex.exists()){attempt=ex.data();if(attempt.submittedAt){paintStatus();return}}
   else{const now=Date.now(),dl=Math.min(now+day.durationSeconds*1000,day.opensAt.toMillis()+864e5);
    attempt={uid:user.uid,dayId:day.id,dayNumber:day.dayNumber,startedAt:Timestamp.now(),expiresAt:Timestamp.fromMillis(dl),answers:{},graded:false};
    await setDoc(ref,{...attempt,startedAt:serverTimestamp()})}
