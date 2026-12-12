@@ -146,7 +146,7 @@ async function editDay(){
    b.set(doc(db,"quizDays",d.id),{dayId:d.id,dayNumber:d.dayNumber,title:g("ti"),opensAt:o,durationSeconds:+$("#du").value||180,status:pub?"published":"draft",questionCount:5,totalPoints:5,graded:false,...(d.isNew?{createdAt:serverTimestamp()}:{}),...(pub?{publishedAt:serverTimestamp()}:{})},{merge:true});
    Q.forEach((q,i)=>b.set(doc(db,"quizDays",d.id,"questions","q"+(i+1)),q));
    b.set(doc(db,"answerKeys",d.id),K);await b.commit();audit((pub?"publish":"save")+" "+d.id);toast(pub?"Published":"Saved");editing=null;days()}
-  catch{mg("Could not save. Check your connection and permissions.")}};
+  catch(e){console.error(e);mg("Could not save: "+(e.code||e.message))}};
  if($("#sv")){$("#sv").onclick=()=>save(false);$("#pb").onclick=()=>save(true)}
  if($("#cl"))$("#cl").onclick=async()=>{await updateDoc(doc(db,"quizDays",d.id),{status:"closed",closedAt:serverTimestamp()});audit("close "+d.id);editing=null;days()};
  if($("#dl"))$("#dl").onclick=async()=>{if(confirm("Delete this draft?")){await deleteDoc(doc(db,"quizDays",d.id));editing=null;days()}};
