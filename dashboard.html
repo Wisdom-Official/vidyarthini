@@ -145,7 +145,7 @@ async function editDay(){
   try{const b=writeBatch(db),ms=Date.parse($("#op").value+":00Z");
    if(!ms||ms<Date.UTC(2020,0,1)||ms>Date.UTC(2100,0,1))return mg("Enter a valid opening date and time. Check the year.");
    const o=Timestamp.fromMillis(ms-19800000);
-   b.set(doc(db,"quizDays",d.id),{dayId:d.id,dayNumber:d.dayNumber,title:g("ti"),opensAt:o,durationSeconds:+$("#du").value||180,status:pub?"published":"draft",questionCount:5,totalPoints:5,graded:false,...(d.isNew?{createdAt:serverTimestamp()}:{}),...(pub?{publishedAt:serverTimestamp()}:{})},{merge:true});
+   b.set(doc(db,"quizDays",d.id),{dayId:d.id,dayNumber:d.dayNumber,title:$("#ti").value.trim(),opensAt:o,durationSeconds:+$("#du").value||180,status:pub?"published":"draft",questionCount:5,totalPoints:5,graded:false,...(d.isNew?{createdAt:serverTimestamp()}:{}),...(pub?{publishedAt:serverTimestamp()}:{})},{merge:true});
    Q.forEach((q,i)=>b.set(doc(db,"quizDays",d.id,"questions","q"+(i+1)),q));
    b.set(doc(db,"answerKeys",d.id),K);await b.commit();audit((pub?"publish":"save")+" "+d.id);toast(pub?"Published":"Saved");editing=null;days()}
   catch(e){console.error(e);mg("Could not save: "+(e.code||e.message))}};
