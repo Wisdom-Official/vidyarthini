@@ -1,689 +1,198 @@
-
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth overflow-x-hidden">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | Vidyarthini Sammelanam</title>
-    <link rel="icon" type="image/png" href="Main logo.png">
-
-    <!-- Fonts: Playfair Display & Plus Jakarta Sans (Matching index.html) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        maroon: {
-                            DEFAULT: '#4a0a12',
-                            dark: '#33050b',
-                            light: '#61111b',
-                        },
-                        magenta: {
-                            DEFAULT: '#d4207f',
-                            hover: '#b5186b',
-                            light: '#fcebf4',
-                        },
-                        olive: {
-                            DEFAULT: '#5a6e2a',
-                            light: '#728b36',
-                        },
-                        forest: {
-                            DEFAULT: '#2f5028',
-                        },
-                        mustard: {
-                            DEFAULT: '#c9a227',
-                            light: '#e0b838',
-                        },
-                        cream: '#fdfbf7',
-                        blush: '#f9ecef',
-                        blushDark: '#f3d9e0',
-                    },
-                    fontFamily: {
-                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    boxShadow: {
-                        'soft': '0 10px 30px -5px rgba(74, 10, 18, 0.08)',
-                        'glow': '0 0 25px rgba(212, 32, 127, 0.25)',
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #fdfbf7;
-            color: #33050b;
-        }
-        .bg-arch-pattern {
-            background-image: radial-gradient(circle at 50% 0%, rgba(243, 217, 224, 0.65) 0%, rgba(253, 251, 247, 0) 70%);
-        }
-        .glass-header {
-            background: rgba(253, 251, 247, 0.9);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(212, 32, 127, 0.12);
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(243, 217, 224, 0.9);
-        }
-        /* Custom scrollbar for table */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #fdfbf7; }
-        ::-webkit-scrollbar-thumb { background: #f3d9e0; border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: #d4207f; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin | Girls Wing Daily Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--rd:#9F174D;--rp:#D63384;--rl:#F7A8C8;--rpale:#FCE7F0;--rsoft:#FFF1F6;--bg:#FFF9FC;--t:#241521;--t2:#574253;--t3:#806C7A;--bd:rgba(214,51,132,.18);--ok:#16834A;--bad:#B42336;--gold:#B7791F;--g:linear-gradient(135deg,#E85D9E,#9F174D)}
+*{box-sizing:border-box;margin:0}
+body{font:400 14px/1.5 Poppins,"Noto Sans Malayalam",system-ui,sans-serif;color:var(--t);background:var(--bg);min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--bd)}
+.bar{max-width:1000px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:10px;height:54px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:600;color:var(--rd)}.brand img{height:34px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--bd);background:#fff;color:var(--rd);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:.2s}
+.btn:hover{background:var(--rsoft)}.btn.p{background:var(--g);color:#fff;border-color:transparent}.btn.sm{height:30px;padding:0 10px;font-size:12px}.btn.d{color:var(--bad)}.btn[disabled]{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--rp);outline-offset:2px}
+nav{max-width:1000px;margin:0 auto;padding:10px 16px 0;display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--bd)}
+nav button{border:0;background:none;padding:9px 14px;font-size:13px;font-weight:500;color:var(--t3);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
+nav button[aria-selected=true]{color:var(--rd);border-color:var(--rp)}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 50px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 6px 20px rgba(100,30,65,.05)}
+h2{font-size:15px;font-weight:600;color:var(--rd);margin-bottom:12px}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px 16px}.stat small{color:var(--t3);font-size:12px}.stat b{display:block;font-size:24px;font-weight:600;margin-top:2px}
+label{display:block;font-size:12px;font-weight:500;color:var(--t2);margin:10px 0 4px}
+input,textarea,select{width:100%;border:1px solid var(--bd);border-radius:9px;padding:8px 11px;background:#fff;font-size:14px}
+input,select{height:38px}textarea{resize:vertical;min-height:64px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--rl);border-color:var(--rp)}
+.row{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:640px){.row.c2{grid-template-columns:1fr 1fr}.row.c3{grid-template-columns:repeat(3,1fr)}}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:12px;color:var(--t3);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid rgba(214,51,132,.08)}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--rpale);color:var(--rd)}
+.badge.published{background:#E3F6EA;color:var(--ok)}.badge.closed{background:#EEE;color:#555}
+.q{border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:12px;background:var(--rsoft)}
+.q b{font-size:13px;color:var(--rd)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.msg{font-size:13px;color:var(--t3);min-height:18px}
+.empty{text-align:center;color:var(--t3);padding:26px}
+.login{max-width:360px;margin:60px auto}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--t);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}.toast.on{opacity:1}
+</style>
 </head>
-<body class="bg-arch-pattern min-h-screen flex flex-col selection:bg-magenta selection:text-white">
-
-    <!-- HEADER -->
-    <header class="sticky top-0 z-40 glass-header py-3.5 px-4 sm:px-8">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-            <a href="index.html" class="flex items-center space-x-3 group focus:outline-none">
-                <img src="Wisdom Girls.png" alt="Wisdom Girls Logo" class="h-9 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105" onerror="this.onerror=null; this.src='https://placehold.co/160x60/d4207f/ffffff?text=Wisdom+Girls';">
-                <div class="h-6 w-[1.5px] bg-maroon/20 hidden sm:block"></div>
-                <span class="hidden sm:inline-block text-xs font-bold tracking-widest text-magenta uppercase">Admin Portal</span>
-            </a>
-
-            <div class="flex items-center gap-3">
-                <a href="index.html" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-maroon border border-blushDark bg-white hover:bg-blush transition-all">
-                    <i class="fa-solid fa-arrow-left mr-1.5"></i> Registration Page
-                </a>
-                <button id="logoutBtn" onclick="handleLogout()" class="hidden px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-magenta to-maroon hover:shadow-glow transition-all">
-                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Logout
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- LOGIN SECTION (Shown before authentication) -->
-    <main id="loginSection" class="flex-grow flex items-center justify-center px-4 py-12">
-        <div class="glass-card rounded-3xl p-8 sm:p-10 max-w-md w-full shadow-soft relative overflow-hidden">
-            <div class="w-14 h-14 rounded-2xl bg-blush border border-magenta/20 text-magenta flex items-center justify-center text-2xl mx-auto mb-5 shadow-sm">
-                <i class="fa-solid fa-shield-halved"></i>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-serif font-bold text-maroon text-center">Admin Access</h1>
-            <p class="text-xs sm:text-sm text-maroon/70 text-center mt-1.5 mb-7">Sign in with your organizer credentials to manage delegates.</p>
-
-            <form id="adminLoginForm" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-maroon uppercase tracking-wider mb-1.5" for="admin-email">Admin Email</label>
-                    <input type="email" id="admin-email" required placeholder="admin@cltnorth.in" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-maroon uppercase tracking-wider mb-1.5" for="admin-password">Password</label>
-                    <input type="password" id="admin-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-blushDark bg-white text-maroon text-sm focus:outline-none focus:ring-2 focus:ring-magenta transition-all">
-                </div>
-
-                <div id="loginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium text-center"></div>
-
-                <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-magenta to-maroon shadow-md hover:shadow-glow hover:scale-[1.01] active:scale-95 transition-all mt-2 flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-lock-open"></i>
-                    <span>Sign In to Dashboard</span>
-                </button>
-            </form>
-        </div>
-    </main>
-
-    <!-- DASHBOARD SECTION (Shown after authentication) -->
-    <main id="dashboardSection" class="hidden flex-grow py-8 sm:py-12 px-4 sm:px-8">
-        <div class="max-w-7xl mx-auto space-y-8">
-
-            <!-- Top Header & Export Actions -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <span class="text-magenta font-bold text-xs uppercase tracking-widest bg-blush px-3 py-1 rounded-full border border-magenta/20">Vidyarthini Sammelanam 2026</span>
-                    <h1 class="text-2xl sm:text-4xl font-serif font-bold text-maroon mt-2">Delegate Management</h1>
-                </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <button onclick="refreshData()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-maroon bg-white border border-blushDark hover:bg-blush transition-all flex items-center gap-2 shadow-sm">
-                        <i class="fa-solid fa-rotate" id="refreshIcon"></i>
-                        <span>Refresh</span>
-                    </button>
-                    <button onclick="exportCSV()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-forest hover:bg-olive transition-all flex items-center gap-2 shadow-md">
-                        <i class="fa-solid fa-file-csv text-base"></i>
-                        <span>Export Excel / CSV</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- KPI STATS CARDS -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div class="glass-card rounded-2xl p-5 shadow-soft border-l-4 border-l-magenta">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-maroon/65">Total Delegates</span>
-                        <div class="w-9 h-9 rounded-xl bg-magenta/10 text-magenta flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
-                    </div>
-                    <p id="statTotal" class="text-3xl font-serif font-bold text-maroon mt-2">0</p>
-                    <p class="text-xs text-maroon/60 mt-1">All registered participants</p>
-                </div>
-
-                <div class="glass-card rounded-2xl p-5 shadow-soft border-l-4 border-l-olive">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-maroon/65">Filtered Count</span>
-                        <div class="w-9 h-9 rounded-xl bg-olive/10 text-olive flex items-center justify-center"><i class="fa-solid fa-filter"></i></div>
-                    </div>
-                    <p id="statFiltered" class="text-3xl font-serif font-bold text-maroon mt-2">0</p>
-                    <p class="text-xs text-maroon/60 mt-1">Matching current filters</p>
-                </div>
-
-                <div class="glass-card rounded-2xl p-5 shadow-soft border-l-4 border-l-mustard">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-maroon/65">Top Mandalam</span>
-                        <div class="w-9 h-9 rounded-xl bg-mustard/15 text-mustard flex items-center justify-center"><i class="fa-solid fa-trophy"></i></div>
-                    </div>
-                    <p id="statTopZone" class="text-xl font-serif font-bold text-maroon mt-3 truncate">-</p>
-                    <p id="statTopZoneCount" class="text-xs text-maroon/60 mt-1">0 delegates</p>
-                </div>
-
-                <div class="glass-card rounded-2xl p-5 shadow-soft border-l-4 border-l-maroon">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-maroon/65">Active Units</span>
-                        <div class="w-9 h-9 rounded-xl bg-maroon/10 text-maroon flex items-center justify-center"><i class="fa-solid fa-sitemap"></i></div>
-                    </div>
-                    <p id="statUnits" class="text-3xl font-serif font-bold text-maroon mt-2">0</p>
-                    <p class="text-xs text-maroon/60 mt-1">Represented across 8 zones</p>
-                </div>
-            </div>
-
-            <!-- MANDALAM BREAKDOWN PILLS -->
-            <div class="glass-card rounded-3xl p-6 shadow-soft">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-serif font-bold text-maroon">Zone / Mandalam Summary</h2>
-                    <button onclick="resetFilters()" class="text-xs font-semibold text-magenta hover:underline">Show All Zones</button>
-                </div>
-                <div id="zoneSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-                    <!-- Populated via JS -->
-                </div>
-            </div>
-
-            <!-- TABS: DELEGATES LIST vs ERROR LOGS -->
-            <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-soft">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-blushDark">
-                    <div class="inline-flex bg-blush p-1 rounded-full border border-blushDark self-start">
-                        <button id="tabDelegates" onclick="switchTab('delegates')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-magenta to-maroon text-white shadow-sm transition-all">
-                            <i class="fa-solid fa-list-check mr-1.5"></i> Registered Delegates
-                        </button>
-                        <button id="tabErrors" onclick="switchTab('errors')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-maroon/75 hover:text-maroon transition-all">
-                            <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Error Logs <span id="errBadge" class="ml-1 px-2 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-800 hidden">0</span>
-                        </button>
-                    </div>
-
-                    <!-- Search & Filters (For Delegates Tab) -->
-                    <div id="filterControls" class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
-                        <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-maroon/40 text-xs"></i>
-                            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search name, phone, campus..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-blushDark bg-white text-maroon text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-magenta">
-                        </div>
-                        <select id="filterMandalam" onchange="handleAdminZoneFilter()" class="px-3.5 py-2.5 rounded-xl border border-blushDark bg-white text-maroon text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-magenta cursor-pointer">
-                            <option value="">All Mandalams</option>
-                            <option value="VATAKARA">VATAKARA</option>
-                            <option value="BALUSSERRY">BALUSSERRY</option>
-                            <option value="NADAPURAM">NADAPURAM</option>
-                            <option value="POONUR">POONUR</option>
-                            <option value="KOYILANDY">KOYILANDY</option>
-                            <option value="PAYYOLI">PAYYOLI</option>
-                            <option value="PERAMBRA">PERAMBRA</option>
-                            <option value="KUTTIYADI">KUTTIYADI</option>
-                        </select>
-                        <select id="filterUnit" onchange="applyFilters()" class="px-3.5 py-2.5 rounded-xl border border-blushDark bg-white text-maroon text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-magenta cursor-pointer">
-                            <option value="">All Units</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- DELEGATES TABLE -->
-                <div id="delegatesView" class="mt-6 overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-blushDark text-[11px] font-bold uppercase tracking-wider text-magenta">
-                                <th class="py-3 px-3">#</th>
-                                <th class="py-3 px-3">Delegate Name</th>
-                                <th class="py-3 px-3">Age</th>
-                                <th class="py-3 px-3">Phone (WhatsApp)</th>
-                                <th class="py-3 px-3">Mandalam & Unit</th>
-                                <th class="py-3 px-3">Education & Campus</th>
-                                <th class="py-3 px-3">Place</th>
-                                <th class="py-3 px-3">Registered On</th>
-                                <th class="py-3 px-3 text-right">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="delegatesTableBody" class="divide-y divide-blush text-xs sm:text-sm">
-                            <tr><td colspan="9" class="py-12 text-center text-maroon/60"><i class="fa-solid fa-spinner animate-spin mr-2"></i> Loading registrations...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- ERROR LOGS VIEW -->
-                <div id="errorsView" class="hidden mt-6 overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-blushDark text-[11px] font-bold uppercase tracking-wider text-rose-700">
-                                <th class="py-3 px-3">Time</th>
-                                <th class="py-3 px-3">Error Code</th>
-                                <th class="py-3 px-3">Message</th>
-                                <th class="py-3 px-3">Device / Browser</th>
-                            </tr>
-                        </thead>
-                        <tbody id="errorsTableBody" class="divide-y divide-blush text-xs sm:text-sm">
-                            <tr><td colspan="4" class="py-10 text-center text-maroon/60">No error logs recorded.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- INLINE DELETE CONFIRMATION MODAL (No browser confirm() used) -->
-    <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-maroon-dark/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl border border-blushDark text-center">
-            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-4">
-                <i class="fa-solid fa-trash-can"></i>
-            </div>
-            <h3 class="text-xl font-serif font-bold text-maroon">Delete Registration?</h3>
-            <p class="text-xs sm:text-sm text-maroon/75 mt-2">
-                Are you sure you want to remove <strong id="delDelegateName" class="text-maroon"></strong>? This action cannot be undone.
-            </p>
-            <div class="grid grid-cols-2 gap-3 mt-6">
-                <button onclick="closeDeleteModal()" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-maroon bg-blush hover:bg-blushDark transition-all">Cancel</button>
-                <button id="confirmDeleteBtn" onclick="executeDelete()" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition-all">Delete</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- TOAST NOTIFICATION -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-maroon text-white text-xs sm:text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300"></div>
-
-    <!-- FOOTER -->
-    <footer class="bg-maroon text-white/80 py-6 px-4 border-t-4 border-magenta text-center text-xs mt-auto">
-        <p>&copy; 2026 Wisdom Girls Kozhikode North &middot; Admin Control Panel</p>
-    </footer>
-
-    <!-- FIREBASE MODULE -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, getDocs, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Same Firebase Config as index (1) (1).html
-        const firebaseConfig = {
-            apiKey: "AIzaSyCxXaMYeF13ZMPL6PO2w_-pmFBuuEq-wJk",
-            authDomain: "vidyarthini-30d32.firebaseapp.com",
-            projectId: "vidyarthini-30d32",
-            storageBucket: "vidyarthini-30d32.firebasestorage.app",
-            messagingSenderId: "134772134999",
-            appId: "1:134772134999:web:d9eb598a9896d4afe4bf12"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'vidyarthini-30d32';
-
-        const MANDALAM_DATA = {
-            "VATAKARA": ["VATAKARA", "MANIYOOR", "ORKATTERI", "AZHIYUR"],
-            "BALUSSERRY": ["PUTHOOR VATTAM", "BALUSSERI TOWN", "BALUSSERI", "ARAPPEEDIKA", "VATTOLI BAZAR", "NANMINDA 14", "POONATH", "KOORACHUND"],
-            "NADAPURAM": ["THUNERI", "NADAPURAM", "VANIMEL", "KALLAACCHI", "CHEEKKONNU", "THANNEER PANTHAL"],
-            "POONUR": ["THALAYAD", "THACHAMPOYIL", "VALLIYOTH", "EKAROOL", "POONOOR", "KEDAVOOR", "KOLIKKAL"],
-            "KOYILANDY": ["KATTIL PEEDIKA", "KAPPAD", "CHANGOOTUKAVU", "KOYLANDI", "KOLLAM", "MUDADI", "ARIKKULAM", "KAVUMVATTAM"],
-            "PAYYOLI": ["PAYYOLI", "THURAYUR", "THIKKODI", "NANDI", "KEEZHUR"],
-            "PERAMBRA": ["PANTHIRIKKARA", "PERAMBRA", "ERAVATTOOR", "KADIYANGAD PALAM", "NOCHAD", "MEPPAYYUR", "EAST PERAMBRA"],
-            "KUTTIYADI": ["KUTTIYADI TOWN", "KUTTIYADI", "VELOM", "KAVILUMPARA", "MARUTHONKARA", "KAYAKKODY"]
-        };
-
-        let allDelegates = [];
-        let filteredDelegates = [];
-        let errorLogs = [];
-        let pendingDeleteId = null;
-
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.remove('opacity-0');
-            setTimeout(() => t.classList.add('opacity-0'), 3000);
-        }
-
-        function esc(str) {
-            return String(str ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        }
-
-        function formatTimestamp(ts) {
-            if (!ts) return '-';
-            const date = ts.toDate ? ts.toDate() : new Date(ts);
-            return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
-                   ' ' + date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-        }
-
-        // Auth Listener
-        onAuthStateChanged(auth, async (user) => {
-            // Only allow non-anonymous email/password authenticated users into Admin Dashboard
-            if (user && !user.isAnonymous) {
-                document.getElementById('loginSection').classList.add('hidden');
-                document.getElementById('dashboardSection').classList.remove('hidden');
-                document.getElementById('logoutBtn').classList.remove('hidden');
-                await loadDashboardData();
-            } else {
-                document.getElementById('loginSection').classList.remove('hidden');
-                document.getElementById('dashboardSection').classList.add('hidden');
-                document.getElementById('logoutBtn').classList.add('hidden');
-            }
-        });
-
-        // Admin Login Submit
-        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('admin-email').value.trim();
-            const pass = document.getElementById('admin-password').value;
-            const errBox = document.getElementById('loginError');
-            const btn = document.getElementById('loginSubmitBtn');
-
-            errBox.classList.add('hidden');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> <span>Authenticating...</span>';
-
-            try {
-                await signInWithEmailAndPassword(auth, email, pass);
-                showToast('Welcome back, Admin');
-            } catch (err) {
-                errBox.textContent = 'Invalid admin email or password. Please verify your credentials.';
-                errBox.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-lock-open"></i> <span>Sign In to Dashboard</span>';
-            }
-        });
-
-        window.handleLogout = async function() {
-            await signOut(auth);
-            showToast('Logged out successfully');
-        };
-
-        async function loadDashboardData() {
-            const icon = document.getElementById('refreshIcon');
-            if (icon) icon.classList.add('animate-spin');
-
-            try {
-                // Fetch Registrations
-                const regRef = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
-                const regSnap = await getDocs(regRef);
-                allDelegates = regSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-                // Sort newest first
-                allDelegates.sort((a, b) => {
-                    const ta = a.registeredAt?.toMillis ? a.registeredAt.toMillis() : 0;
-                    const tb = b.registeredAt?.toMillis ? b.registeredAt.toMillis() : 0;
-                    return tb - ta;
-                });
-
-                // Fetch Error Logs
-                try {
-                    const errRef = collection(db, 'artifacts', appId, 'public', 'data', 'registration_errors');
-                    const errSnap = await getDocs(errRef);
-                    errorLogs = errSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    errorLogs.sort((a, b) => {
-                        const ta = a.occurredAt?.toMillis ? a.occurredAt.toMillis() : 0;
-                        const tb = b.occurredAt?.toMillis ? b.occurredAt.toMillis() : 0;
-                        return tb - ta;
-                    });
-                } catch (e) {
-                    errorLogs = [];
-                }
-
-                updateStatsAndZones();
-                applyFilters();
-                renderErrors();
-            } catch (err) {
-                console.error('Error loading admin data:', err);
-                showToast('Permission denied or network error loading records.');
-            } finally {
-                if (icon) icon.classList.remove('animate-spin');
-            }
-        }
-
-        window.refreshData = () => loadDashboardData();
-
-        function updateStatsAndZones() {
-            document.getElementById('statTotal').textContent = allDelegates.length;
-
-            const zoneCounts = {};
-            Object.keys(MANDALAM_DATA).forEach(z => zoneCounts[z] = 0);
-            const uniqueUnits = new Set();
-
-            allDelegates.forEach(d => {
-                if (d.mandalam) zoneCounts[d.mandalam] = (zoneCounts[d.mandalam] || 0) + 1;
-                if (d.unit) uniqueUnits.add(`${d.mandalam}_${d.unit}`);
-            });
-
-            document.getElementById('statUnits').textContent = uniqueUnits.size;
-
-            let topZone = '-';
-            let topCount = 0;
-            Object.entries(zoneCounts).forEach(([z, count]) => {
-                if (count > topCount) {
-                    topCount = count;
-                    topZone = z;
-                }
-            });
-            document.getElementById('statTopZone').textContent = topZone;
-            document.getElementById('statTopZoneCount').textContent = `${topCount} delegates`;
-
-            // Render Zone Cards
-            const grid = document.getElementById('zoneSummaryGrid');
-            const currentZone = document.getElementById('filterMandalam').value;
-            grid.innerHTML = Object.keys(MANDALAM_DATA).map(zone => {
-                const isSelected = currentZone === zone;
-                return `
-                    <button onclick="selectZoneCard('${zone}')" class="p-3 rounded-2xl border text-left transition-all ${isSelected ? 'bg-maroon text-white border-maroon shadow-md' : 'bg-blush/40 hover:bg-blush text-maroon border-blushDark'}">
-                        <div class="text-[10px] font-bold uppercase tracking-wider opacity-80 truncate">${zone}</div>
-                        <div class="text-xl font-serif font-bold mt-1">${zoneCounts[zone] || 0}</div>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        window.selectZoneCard = function(zone) {
-            const sel = document.getElementById('filterMandalam');
-            sel.value = sel.value === zone ? '' : zone;
-            handleAdminZoneFilter();
-        };
-
-        window.handleAdminZoneFilter = function() {
-            const zone = document.getElementById('filterMandalam').value;
-            const unitSel = document.getElementById('filterUnit');
-            unitSel.innerHTML = '<option value="">All Units</option>';
-
-            if (zone && MANDALAM_DATA[zone]) {
-                MANDALAM_DATA[zone].forEach(u => {
-                    const opt = document.createElement('option');
-                    opt.value = u;
-                    opt.textContent = u;
-                    unitSel.appendChild(opt);
-                });
-            }
-            updateStatsAndZones();
-            applyFilters();
-        };
-
-        window.resetFilters = function() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('filterMandalam').value = '';
-            document.getElementById('filterUnit').innerHTML = '<option value="">All Units</option>';
-            updateStatsAndZones();
-            applyFilters();
-        };
-
-        window.applyFilters = function() {
-            const q = document.getElementById('searchInput').value.trim().toLowerCase();
-            const zone = document.getElementById('filterMandalam').value;
-            const unit = document.getElementById('filterUnit').value;
-
-            filteredDelegates = allDelegates.filter(d => {
-                if (zone && d.mandalam !== zone) return false;
-                if (unit && d.unit !== unit) return false;
-                if (q) {
-                    const hay = `${d.name} ${d.phone} ${d.place} ${d.campus} ${d.education} ${d.unit}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
-                return true;
-            });
-
-            document.getElementById('statFiltered').textContent = filteredDelegates.length;
-            renderDelegatesTable();
-        };
-
-        function renderDelegatesTable() {
-            const tbody = document.getElementById('delegatesTableBody');
-            if (!filteredDelegates.length) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-12 text-center text-maroon/60">No matching delegate registrations found.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filteredDelegates.map((d, idx) => `
-                <tr class="hover:bg-blush/30 transition-colors">
-                    <td class="py-3.5 px-3 font-semibold text-maroon/60">${idx + 1}</td>
-                    <td class="py-3.5 px-3 font-bold text-maroon">${esc(d.name)}</td>
-                    <td class="py-3.5 px-3 text-maroon/80">${esc(d.age)}</td>
-                    <td class="py-3.5 px-3">
-                        <a href="https://wa.me/91${esc(String(d.phone).replace(/\D/g, '').slice(-10))}" target="_blank" class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:underline">
-                            <i class="fa-brands fa-whatsapp"></i> ${esc(d.phone)}
-                        </a>
-                    </td>
-                    <td class="py-3.5 px-3">
-                        <span class="inline-block px-2 py-0.5 rounded-md bg-magenta/10 text-magenta font-bold text-[11px]">${esc(d.mandalam)}</span>
-                        <div class="text-xs font-medium text-maroon/80 mt-0.5">${esc(d.unit)}</div>
-                    </td>
-                    <td class="py-3.5 px-3">
-                        <div class="font-medium text-maroon">${esc(d.education)}</div>
-                        <div class="text-xs text-maroon/65">${esc(d.campus)}</div>
-                    </td>
-                    <td class="py-3.5 px-3 text-maroon/80">${esc(d.place)}</td>
-                    <td class="py-3.5 px-3 text-xs text-maroon/65 whitespace-nowrap">${formatTimestamp(d.registeredAt)}</td>
-                    <td class="py-3.5 px-3 text-right">
-                        <button onclick="openDeleteModal('${d.id}', '${esc(d.name).replace(/'/g, "\\'")}')" title="Delete Record" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        function renderErrors() {
-            const badge = document.getElementById('errBadge');
-            const tbody = document.getElementById('errorsTableBody');
-            if (errorLogs.length > 0) {
-                badge.textContent = errorLogs.length;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-
-            if (!errorLogs.length) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-maroon/60">No registration errors logged.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = errorLogs.map(err => `
-                <tr class="hover:bg-rose-50/40">
-                    <td class="py-3 px-3 text-xs text-maroon/70 whitespace-nowrap">${formatTimestamp(err.occurredAt)}</td>
-                    <td class="py-3 px-3 font-mono text-xs font-bold text-rose-700">${esc(err.errorCode)}</td>
-                    <td class="py-3 px-3 text-xs text-maroon">${esc(err.errorMessage)}</td>
-                    <td class="py-3 px-3 text-[11px] text-maroon/60 max-w-xs truncate">${esc(err.userAgent)}</td>
-                </tr>
-            `).join('');
-        }
-
-        window.switchTab = function(tab) {
-            const isDel = tab === 'delegates';
-            document.getElementById('delegatesView').classList.toggle('hidden', !isDel);
-            document.getElementById('filterControls').classList.toggle('hidden', !isDel);
-            document.getElementById('errorsView').classList.toggle('hidden', isDel);
-
-            const activeCls = "px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-magenta to-maroon text-white shadow-sm transition-all";
-            const inactiveCls = "px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-maroon/75 hover:text-maroon transition-all";
-
-            document.getElementById('tabDelegates').className = isDel ? activeCls : inactiveCls;
-            document.getElementById('tabErrors').className = !isDel ? activeCls : inactiveCls;
-        };
-
-        // Delete Modal Handlers
-        window.openDeleteModal = function(id, name) {
-            pendingDeleteId = id;
-            document.getElementById('delDelegateName').textContent = name;
-            document.getElementById('deleteModal').classList.remove('hidden');
-        };
-
-        window.closeDeleteModal = function() {
-            pendingDeleteId = null;
-            document.getElementById('deleteModal').classList.add('hidden');
-        };
-
-        window.executeDelete = async function() {
-            if (!pendingDeleteId) return;
-            const btn = document.getElementById('confirmDeleteBtn');
-            btn.disabled = true;
-            btn.textContent = 'Deleting...';
-
-            try {
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'registrations', pendingDeleteId));
-                allDelegates = allDelegates.filter(d => d.id !== pendingDeleteId);
-                updateStatsAndZones();
-                applyFilters();
-                showToast('Delegate record deleted');
-                closeDeleteModal();
-            } catch (err) {
-                console.error('Delete failed:', err);
-                showToast('Could not delete record. Check permissions.');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Delete';
-            }
-        };
-
-        // Export CSV for Excel
-        window.exportCSV = function() {
-            if (!filteredDelegates.length) {
-                showToast('No records to export');
-                return;
-            }
-            const headers = ['Sl No', 'Full Name', 'Age', 'Phone', 'Mandalam', 'Unit', 'Place', 'Education/Occupation', 'School/Campus', 'Registered At'];
-            const rows = filteredDelegates.map((d, i) => [
-                i + 1,
-                `"${String(d.name || '').replace(/"/g, '""')}"`,
-                d.age || '',
-                `"${String(d.phone || '').replace(/"/g, '""')}"`,
-                `"${String(d.mandalam || '').replace(/"/g, '""')}"`,
-                `"${String(d.unit || '').replace(/"/g, '""')}"`,
-                `"${String(d.place || '').replace(/"/g, '""')}"`,
-                `"${String(d.education || '').replace(/"/g, '""')}"`,
-                `"${String(d.campus || '').replace(/"/g, '""')}"`,
-                `"${formatTimestamp(d.registeredAt)}"`
-            ]);
-
-            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            const zoneTag = document.getElementById('filterMandalam').value || 'ALL_ZONES';
-            a.download = `Vidyarthini_Delegates_${zoneTag}_${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('CSV exported successfully');
-        };
-    </script>
+<body>
+<header><div class="bar">
+  <div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAACPCAMAAACI22R4AAAAwFBMVEUhISGsmqbbq8seHh6vZI+zYo+5YZCuc5jbYaLIcJ/o1OJkZGTMnLVQUFCmRXvMhq2bSnnGd6OiNHMoKCgcHByWTXiTOm60iKGMU3XDfKRISEjRha2x//8A//9GRkZ//39///+NP26q/6rvo9H//38AAADSY5zLSJDWVprkW6QEBASuNXr////qY6q5OYLWZaG4R4XEaJi3dpnCPYe4dZq3dJnIh6y6cZkUFBSaNm+4iqbKl7UZGRkJCQmvV4i1VotlaMS4AAAAQHRSTlNkGBOZYpjdKfOiDCgdVORWo2PqId9eqFU0MpWiAwHUAgJhA0MCAP3+/v/7/gT+//34y3D/UYswsM/uFBaw1K/OZuo/fAAAEhNJREFUeNrVnQl/okq2wNk3EXFL0t133sy890DUilvQaEz0+3+rOaeqgGJRwfRtmbq/myYIeP51ljq1UJGC7xdivry8fJDgoUX69hMUzR8cDgN/bP53gzjaYU7LYaC1FYQoZsd8xiK/yEq16RDGMaA/4jaCODtN131f017Ml/HG9319s1PKl2ke0wcl8ZW2gRBTOxmepyd6IMrz1vM8QzOdwoX+fIEIC2ZdGmkViAIUq5V36oliEffkrTzP1z7ESz+8BUAsGAeoxGkRiBPrKyyaUnJrbzUBQO2YnRt7C1o4iGe2BsSJoeLf3kBcp8KxvdVqAWrJGBnIfN46kCNoY/IG9a5VGgnqZDJZefqOnzALIMd2gBDNRw7Qh+5cCLb4MXAa3K0Vf5EUBNHb4eyOBj4OdvW2OiW28w/ZNbV4J6ckOpK8oaco7HdPIPEe2CRKueoGw8EKP7tJFNZPZ2AzdM3kLEefmd5qpVOSnbdaLN64Rk5OG0BoUAIM8AFmN4BhoEtgAbl5ExJ79ATA6Ef2+yrRiOe2oWVH80f5QOgTbSqUTYoxYR6uJMbFQLhOIMxBMFvNvdOuFbkWtStamKUfdRGDojBJTWOSXkiVdIRc5nTSYyVoA4iJdsXko56+OxU5gOSMzYTCCdGZtDS7VB7cHUlA0IcTcVE690SPI3RrIzOx847qLkUzfgRtKZLgIFw4GWudHRonXdegYPACKtAWkBxPgrUp7QIxvcyAoFGjXJFx1hKLIZjUryKU3BVVsvLiVoEoJ2MiWhZKChguyefEujGJMDT/OKdXRye3TSCCYU2gMdyBoCvdrciLz0gChhcJ3KQ9II4YaU+mco6ic3XSCE1kBA4vgK/OSntAzLMQYzXSB45L0UjRDUMnmjHJmWJbQETLivqgkPPlNhpJdj9E8j+UYJHbIM5JbPX6tnG+lmsAif5/50hwKvlPcHQ+pc4tEFms38gyzr2rdxx145c1uWhbHUmSul2pQ7oSLfj1Q36UF0Vmn3awIjrDISEkGHY6cq7qnS6/h6izvUSrDK4s6IrQrwXLMnIg5/iGFo96GIkg+d6UrI5msy8EUWez2Z4K0ul+zmZqR5bULygqhSPS1/7zc/+l7rt4hYof7fd7+AH3pg+D+yRmug4cfsogMF74KXzlEB+plkEi7abN7yCsiU6SB4e6m6nUpOkB19NMJfwzEAIPuyAWIR04IVEP6M5moy6qc4/M/Dasixn/pYv10oH6x5Pd7PvwV5UQKcnL0xauRjjVVtEVb5f3sy+ZSY91yKTYy4k0jK2zZ8KQbnICQFg3qAsoXZLUyWw2hEfC3QRUgrUQSPxfbnxwNdaFlORVnONcp1Ph2KJKSi0Jr2X61UOuJdUpgCS1Ch8xC4FPnMygGElnz852u1wlVOTRSFCJtN9zkLyv1xs+6IsaOReHTjozZkiZ2PJICvIgXQ4LRxkIyR7ANAimhw4lj1Bu+QuNywGQn9m1wy/1MwWJBA/Rg3og1+Iv2BYzbKxD+qH0JRdAhtTg6dXd5ERqL8zNnJRLxacw5wCZ4WGZ50gzWeUgxwwkagCSkZStUeLVjQGMuvJnUoGZjtDiJcG7RBB8wJ7wyCs/j2ZfQNNhrq8CCAVlXrRXSQKinKKM4y6QUnhAL3fQFn4y6TqpSacg1PxnnxKpBEErgghGG5KfIxqlOh3q7XARgHQSVXfB6BIQwnLZiHI0AElRyjkKfmUX/RCDf4celEDQYGZCpM2BEAAZql00MvTs2UjqBs4QfQScB0ASlRD1i6QgQT9Vx10g0akcHyQa2j8/6QGY2GdQBmFxdrbvVoAEqBF1jw/CYIuqA2B6BJoC4TFYY1aACClIbEQZiF0nav2vHWUkVYEOXVkeQuzF+ON0vrpVIJgFzNLGLa8R1KQ0coaj2U8mvvqz06EHezStpNVVMbilIDKCRAmIUrMdSUiiqF+RqsLDu+oX1NknPXCqQeB3qPrPTgmkM0Jnn6mQYHUZyGz0U2a6QWenD4IaopWQgoC3Z8U6NgHBGjCqmlBMOGjbISUHeRC5k4Ux1mgWoxbUN7O8WULCjiQGQt2QRfUUhGgCyLpOy+6uUxDwqqpeOzYlNNRjcPrqlEFUuZAG5NoRFiNYuzFLSZiLMBBaVexZKQh3XVbCfh1fD6Npekd1DzFJGLOQnzctVcrOlEB4O0SdQp3lCopMQRw1aRUzEEVHm0KhptOw/49aQctKNHIhOUvaRJRGCipAeBYW/JyNhrm8JnDQsGT+kNk+R/KZBXMpuSEDCbQMpI63EzsBQcuqDnPynue7RJ3JeRD+7fski2H5oTyajSApIdDhAMcgacxAj08L3kMknjd/8TRFADlalMSaTqfW+vZAlbKeMg74aVzyKUlND5KYRTpdtHO1C71AdbTff0rSJxcaxQc5sXM14j3BILGfnyOBA9JIiGjSkD6Y0M4nDQkyy7fRSyzkQNu6CdILp5zDupwtdxIPl1Ox5A7r/aKgnS7WvarynnjyCfZ+c5Pi2Gj+D0dBe+PPwO4u7SMPk0cy+1XsJTWsKdoWuWlZ4ZSrpF6Qu/wkcrv5lUFrI3WEyKTGaHx/DRoBnVjT15uyuVZoTdGsLCvq/4FxRnk4lIY3+98cBIxralHjer1pWxh8USHww37gpOGFiR4F7QXL6+uNuAVmyK6cftOw/qapNzclWfau2ktv+Zpw9IIWgkDewWt6ablXFcI5rHWPtA8EbX2nY12/gkquBC7SCxnIct1vEwcHUZ5RCUebCflq9a6ELIR9nYb19EHugb3rJgbS2/4/beH7KCaqRLns6fSK0K4xU0V62/dtr2lgczZwl0vuAnENPYnC1vIVywUS8gs4Xl/BrGpxGOEyNDbNZFK21jIMjcb+R0drtmHaVd/ZnIRUioYfLpf2rs7XuEYIZWk0mnYAH6TFcO8A2YWhnWm2R1GsCp04jMPu1Ztt21COZbjtNGnGdQYSxs1BIHfKNdFKz7aWVplE+WVZ9TGCYJuANJll/FgvGcimOchxXUz+FKUP+cqvnJ86PeCw62OkGlm+NwMJ7wbpQfpXSrCUXc/+1ZPlZMGA+/zL7vUaGe6GckTh9q8/pJFNCCAV4dRRXFd2ZdqlkGW38bKZZ3R2EOs5+DMgrh5No2mtQYegYSA1UKhGlvUdkKMNIKAS5e8gMUK92aTvd0DWwIF9i99P4six2bA9+Iaz79ZT7FFFYSuSwG+AuGs27ACRqwX9Pfk7pmXxHtXf4SfNNXI3iKIDCB8Ksh/eV3LvNy2iR7wPDjqxeo9QChFBrmvkYl8FZ6wirhDsiYR1khDnWK91dOW4V46+xH1+zr7EcePNdpP+fsW0iNvrbbZw7a6qtwIgu7WV6YRmt1e7NQSSyvUaeG8v9cBMVi+msQRbfOOdhmWy69vMluzdDRClh60SS/F1u3esAPlLp4OMVCuvFMUCMS+8G+bAVy8hm1+GcNF1FPcdU8ZSz4JnLu8girxNPAISgI9rIKRnGyyX5izvsVvuj/wwkoFfqpJXzrLLp1eQOLo92w7DV9qxx37cdZRn+MIoKookY3YPZ8Me6b2HQomvgECOEBbLez4w0a5uHGVuIrBg1p6UPjBYFuriNb3Qgsz2ihXS/gjIvHUKeoqorJadF4yDGBVRy92iDrFSkhJhNro9FkEUO8o4cIwkgcGuIpb0NzS+aWKHFk4r9JXrINAfKYIk9oE5fh0QZYsY6W0pC3e03HBQnkTgKJapoBE2JK+710EK6a9bNhLm7ewquQxCNiESL0u3QOeTFAfojnqFcVWCpCTpJKJxIUnb8q97z0VgxVhWcvB1rbJR8hE4BVYVoUUmzh4lOnFLQ6YudNzrkEyFkpE4V0DCPEhZI4a+2cTHiw0i2dLKp45l2NskXi8pyHN57Jf012FOzOkNjEwlF0gugLznrWPdd52ruRYqhJ3S+xhaoF3cGtz3KzRCh7RC6yrJtJIDFz8YVQshq0GUHEio724ljWYCkqW0ZGcjSm4YL/fWWx8i4kWQ6fSCPnAdh1GxRH6bb+p4OeZMSy+20McEJE0ITH5pbpZW0d4N4HCCShD4HFHYQHYxfF3jwFdNyotsa4CUhzwqQeipdT7Ou6b5UT0/kgwDgTMtX4tqmU4vgVxe1VkNIppWxdx2BciaJQihfaw30ZMZYJ+hlKW/pJCocp3tTRBjc6WHGAvOvmQRV9+4TgMQZmFrzEZqgGTrOktvktyMWlVjqWUQQvOTJaVZ2/3YrM6KLuwwkCS5dfSRGpdZK2rpKUjvWlc3y/5xfD7CdQDc6d+3sfzPuiB01qefprpisSwrqiSZFELQLY1UjhBUgGCqFWXpAKpmrZdSvKu7cHz8wHZ0mRJEbILd4mtqJgWSwnsL1SDye5JkxFeHg+JKJQoBrzDXdGs7EWXX18FfkoQ3WU1jlfWRvIpZDwRcV6kLEhzpo8Q0nqLITUB4fxSdfzmNRKMqc0xW8e2olYJUTx1XggSOhqeXkZAxYtSLm4HQfjooxl5HxVIEyb3PfwNkE9QHgfxpY+RzNOygiC+mNtipxlFMVM36Ckpuz4ffCgL2FWN/V+gDRMtlddJYSzWy+8OMtb6mY7HtokrEtiQFcSsbxKYgUAc7bfvOFQN1iEzZlLHEB5fchuO+hK61ytbVsxeqV+Ly8moQ+X4QNqTW29jUXyI6ZeyKIK6G76Nr9yz1McX33yZvOduqBjl+D4RFUjaoshSzHAAxT6xFOMXNB37F166LTcnmeg/xfpBkNh51ss1A0kqNzneQuHnjEl+B+10g5KOQsQd0Sp2RZCCO8IrV+Q7rEt+Ze1utTuYNkGNTEPnZMCz9uVDHiZ9kIKYgiHHHq9DuOQdiiCDL3wBCNBp0jfzYupJcloHkXtTVv+cluDVHBYjSIPzKRRB3jbkJPEnPOrbEtUM6rLLMnlIAce4JXCnH22QheHu1RtIMsBrELIL0DHQFRDH02FUUx1F62MqzzCvrY0ri65TGPXv/mKcM5G3hjW+BvDcDwcF7NlyK6fvatvm4VkQHXLOaz4Pc9W461+lqQUFuaeRGg2jaRdPia3OqxieX68yQcyDnu5a/mmzrGtx1pwbILdMqggSmRau/cqBVCE45H7lvcxCMe7gJFCWpANnmNdIUJHD16mHvZaiJo/EiyH3bY8k6mNU1kE4FyPJC052CCLmOE68LY/HU0dexWEMiyJ3bN8j+asG3plos5pmzx/zbC5NoW3662oxNnQ/H5UYyZG0tZu90zNg28zNWaOGr7+1D4a/eUg4hasnbiu4IVQmKuj1e0i8OLxib/JDMv8wN1+RyyUYfzMJ0sSRsUnMviIa7pCUgpujXa8vQd+XJXiM0tIuLbUz8ePNRbvOhD8RngO2NWZr1lhwfxfgeiLeYLCpAAseM5QqBFTN2ryx+ck3TrHTWvz52uziOd8eqvQclMk5BDPNukHQfOv9RGxxKIAbujkebkfs2mRI21Js/EkT2cENDdHnjvtdBTH+VgYyDh4E4uocgq98AMl8MzMeBBNocYw5Y1+o+KX5klrXw3QeCmB4DWd25X6TpzVPLetzWmVKyjSdErjtBxgnIfDF/7KasY7r75dubd1d9Et+bp/v9yg8FOfo0V5qv7tqHzfS8ebIN86P3MtWYbay8e8KWlm6SO39yHwxy9BnJPTWq+MKW2MGDQTDwIMr8jsGHH4PMQ8yHgwTjOSVpvu0i0dLd1gcvweNBHJ9uNu41Vok5SPaNP4xJC0AC84m6yaBh3kj81NP9j6ANIFC1dBPlhju/a4fEQZ4e+zcixI2LmUCNhn93qUIGj96uURLGEKi/Dxq82uMwjsFgPhiT1oBAa0LtpH6aoYwPnOPwcI7cZKjiU8HqpuL4l0cG7L+xHLQJBFt4SlIrU3H0A1NHC+wqKK2gY8ZShwQMkToHxKs2cBTn2cn4iSUbt2Qz0QwH6B5PL0HQPhBsGQ/zxWGgKdfdY5Ca1UfQThAwLxTy4F/eCpTEmTrMIGgrCFMKRanUylHzmZcPwKrkoM0ggatxFN885p1FMcf+4UCz3cPTv1ujjuDiohp37FMDO3i6NjaPDiFENs0xnE3+atXTuE0YV1YHyeb46QCVD/97nu8/+fj3wxjF4TB4evkIgv8OEGR5GT8lGpjzfgdCtE0ZN0GgvIA5PT0NUBmAMHjyx2OzhRRBvTWNCv51PSymTIK2lv8A+L3C9xvztZIAAAAASUVORK5CYII=" alt="Wisdom Girls"><span>Admin</span></div>
+  <button class="btn sm" id="out" hidden>Logout</button>
+</div></header>
+
+<div id="gate" class="login card">
+  <h2>Admin login</h2>
+  <label for="e">Email</label><input id="e" type="email" autocomplete="email">
+  <label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+  <div class="err" id="ge" role="alert"></div>
+  <button class="btn p" style="width:100%;margin-top:8px" id="gi">Login</button>
+</div>
+
+<div id="app" hidden>
+<nav role="tablist" id="tabs"></nav>
+<main id="view"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,orderBy,where,writeBatch,serverTimestamp,Timestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyB8N8SLSTMSfcKsB3KdYlmnsY1WrKmZLQM",authDomain:"pre-programme.firebaseapp.com",projectId:"pre-programme",storageBucket:"pre-programme.firebasestorage.app",messagingSenderId:"152755623649",appId:"1:152755623649:web:96dd29d56a6c571dadc9a0"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),3000)};
+const I=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+const TABS=[["ov","Overview",'<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>'],["days","Quiz days",'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'],["ppl","Participants",'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 010 8M22 21c0-3-2-5-5-6"/>'],["set","Settings",'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/>']];
+let tab="ov",editing=null,cache={};
+
+/* ---------- auth gate ---------- */
+$("#gi").onclick=async()=>{$("#ge").textContent="";try{await signInWithEmailAndPassword(auth,$("#e").value.trim(),$("#p").value)}catch{$("#ge").textContent="Incorrect email or password."}};
+$("#out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{
+ if(!u){$("#gate").hidden=false;$("#app").hidden=true;$("#out").hidden=true;return}
+ let ok=false;try{ok=(await getDoc(doc(db,"admins",u.uid))).exists()}catch{}
+ if(!ok){$("#ge").textContent="This account does not have admin access.";await signOut(auth);return}
+ $("#gate").hidden=true;$("#app").hidden=false;$("#out").hidden=false;drawTabs();render()});
+function drawTabs(){$("#tabs").innerHTML=TABS.map(([k,l,p])=>`<button role="tab" aria-selected="${k===tab}" data-k="${k}">${I(p)}${l}</button>`).join("");
+ $("#tabs").onclick=e=>{const b=e.target.closest("[data-k]");if(b){tab=b.dataset.k;editing=null;drawTabs();render()}}}
+const render=()=>({ov,days,ppl,set})[tab]();
+const V=h=>$("#view").innerHTML=h;
+const ist=ts=>ts?ts.toDate().toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}):"-";
+const toLocalInput=ts=>{const d=new Date(ts.toMillis()+19800000);return d.toISOString().slice(0,16)};
+const fromLocalInput=v=>Timestamp.fromMillis(Date.parse(v+":00Z")-19800000);
+const audit=a=>setDoc(doc(collection(db,"auditLog")),{uid:auth.currentUser.uid,action:a,at:serverTimestamp()}).catch(()=>{});
+
+/* ---------- overview ---------- */
+async function ov(){V('<div class="empty">Loading...</div>');
+ const[u,d,a]=await Promise.all([getDocs(collection(db,"users")),getDocs(query(collection(db,"quizDays"),orderBy("opensAt","desc"))),getDocs(collection(db,"attempts"))]);
+ const days=d.docs.map(x=>({id:x.id,...x.data()})),last=days[0],at=a.docs.map(x=>x.data()).filter(x=>last&&x.dayId===last.id);
+ V(`<div class="stats"><div class="stat"><small>Participants</small><b>${u.size}</b></div><div class="stat"><small>Quiz days</small><b>${days.length}</b></div>
+ <div class="stat"><small>Started (latest day)</small><b>${at.length}</b></div><div class="stat"><small>Submitted (latest day)</small><b>${at.filter(x=>x.submittedAt).length}</b></div></div>
+ <div class="card"><h2>Latest day</h2>${last?`<p>Day ${last.dayNumber} &middot; ${esc(last.title||"")} <span class="badge ${last.status}">${last.status}</span></p><p class="msg">Opens ${ist(last.opensAt)} IST${last.graded?" &middot; Graded":""}</p>`:'<p class="msg">No quiz day yet. Create one in Quiz days.</p>'}</div>`)}
+
+/* ---------- quiz days ---------- */
+async function days(){
+ if(editing)return editDay();
+ V('<div class="empty">Loading...</div>');
+ const s=await getDocs(query(collection(db,"quizDays"),orderBy("dayNumber","desc")));cache.days=s.docs.map(x=>({id:x.id,...x.data()}));
+ V(`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Quiz days</h2><button class="btn p sm" id="nd">${I('<path d="M12 5v14M5 12h14"/>')}New day</button></div>
+ <div class="tw">${cache.days.length?`<table><thead><tr><th>Day</th><th>Opens (IST)</th><th>Status</th><th></th></tr></thead><tbody>`+cache.days.map(d=>`<tr><td>${d.dayNumber}</td><td>${ist(d.opensAt)}</td><td><span class="badge ${d.status}">${d.status}${d.graded?" / graded":""}</span></td><td style="text-align:right"><button class="btn sm" data-ed="${d.id}">Manage</button></td></tr>`).join("")+"</tbody></table>":'<div class="empty">No quiz days yet.</div>'}</div></div>`);
+ $("#nd").onclick=()=>{const n=(cache.days[0]?.dayNumber||0)+1;editing={id:"day"+n,isNew:true,dayNumber:n,status:"draft",durationSeconds:180,opensAt:Timestamp.fromMillis(Date.now()+86400000)};days()};
+ $("#view").onclick=e=>{const b=e.target.closest("[data-ed]");if(b){editing=cache.days.find(d=>d.id===b.dataset.ed);days()}}}
+
+async function editDay(){
+ const d=editing;let qs=[],keys={};
+ if(!d.isNew){const[q,k]=await Promise.all([getDocs(query(collection(db,"quizDays",d.id,"questions"),orderBy("order"))),getDoc(doc(db,"answerKeys",d.id))]);qs=q.docs.map(x=>x.data());keys=k.exists()?k.data():{}}
+ const locked=d.status!=="draft"&&!d.isNew;
+ const blocks=[0,1,2,3,4].map(i=>{const q=qs[i]||{text:{},options:[]},o=q.options||[];
+  return`<div class="q"><b>Question ${i+1}</b>
+  <label>Question (English)</label><textarea data-f="en${i}" ${locked?"disabled":""}>${esc(q.text?.en||"")}</textarea>
+  <label>Question (Malayalam)</label><textarea data-f="ml${i}" ${locked?"disabled":""}>${esc(q.text?.ml||"")}</textarea>
+  <div class="row c2">${"ABCD".split("").map((L,j)=>`<div><label>Option ${L}</label><input data-f="o${i}${j}" value="${esc(o[j]||"")}" ${locked?"disabled":""}></div>`).join("")}</div>
+  <label>Correct option</label><select data-f="c${i}" ${locked?"disabled":""}>${"abcd".split("").map(c=>`<option value="${c}" ${keys["q"+(i+1)]===c?"selected":""}>${c.toUpperCase()}</option>`).join("")}</select></div>`}).join("");
+ V(`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Day ${d.dayNumber}</h2><button class="btn sm" id="bk">Back</button></div>
+ <div class="row c3"><div><label>Opens (IST)</label><input type="datetime-local" id="op" value="${toLocalInput(d.opensAt)}" ${locked?"disabled":""}></div>
+ <div><label>Duration (seconds)</label><input type="number" id="du" value="${d.durationSeconds}" ${locked?"disabled":""}></div>
+ <div><label>Title</label><input id="ti" value="${esc(d.title||"")}"></div></div>
+ ${locked?'<p class="msg" style="margin-top:10px">Questions are locked after publishing.</p>':""}${blocks}
+ <div class="acts"><span class="msg" id="mg"></span>
+ ${locked?"":'<button class="btn" id="sv">Save draft</button><button class="btn p" id="pb">Save and publish</button>'}
+ ${d.status==="published"?'<button class="btn" id="cl">Close day</button>':""}
+ ${d.status==="closed"&&!d.graded?'<button class="btn p" id="gr">Grade and publish results</button>':""}
+ ${d.status==="draft"&&!d.isNew?'<button class="btn d" id="dl">Delete draft</button>':""}</div></div>`);
+ const g=f=>$(`[data-f="${f}"]`)?.value.trim(),mg=m=>$("#mg").textContent=m;
+ $("#bk").onclick=()=>{editing=null;days()};
+ const save=async pub=>{
+  const Q=[],K={};for(let i=0;i<5;i++){const o=[0,1,2,3].map(j=>g("o"+i+j)).filter(Boolean);
+   if(pub&&(!g("en"+i)||o.length<2))return mg(`Question ${i+1}: English text and at least two options are required.`);
+   if(pub&&!o[ "abcd".indexOf(g("c"+i)) ])return mg(`Question ${i+1}: correct option is empty.`);
+   Q.push({order:i+1,text:{en:g("en"+i),ml:g("ml"+i)},options:o,points:1});K["q"+(i+1)]=g("c"+i)}
+  try{const b=writeBatch(db),ms=Date.parse($("#op").value+":00Z");
+   if(!ms||ms<Date.UTC(2020,0,1)||ms>Date.UTC(2100,0,1))return mg("Enter a valid opening date and time. Check the year.");
+   const o=Timestamp.fromMillis(ms-19800000);
+   b.set(doc(db,"quizDays",d.id),{dayId:d.id,dayNumber:d.dayNumber,title:$("#ti").value.trim(),opensAt:o,durationSeconds:+$("#du").value||180,status:pub?"published":"draft",questionCount:5,totalPoints:5,graded:false,...(d.isNew?{createdAt:serverTimestamp()}:{}),...(pub?{publishedAt:serverTimestamp()}:{})},{merge:true});
+   Q.forEach((q,i)=>b.set(doc(db,"quizDays",d.id,"questions","q"+(i+1)),q));
+   b.set(doc(db,"answerKeys",d.id),K);await b.commit();audit((pub?"publish":"save")+" "+d.id);toast(pub?"Published":"Saved");editing=null;days()}
+  catch(e){console.error(e);mg("Could not save: "+(e.code||e.message))}};
+ if($("#sv")){$("#sv").onclick=()=>save(false);$("#pb").onclick=()=>save(true)}
+ if($("#cl"))$("#cl").onclick=async()=>{await updateDoc(doc(db,"quizDays",d.id),{status:"closed",closedAt:serverTimestamp()});audit("close "+d.id);editing=null;days()};
+ if($("#dl"))$("#dl").onclick=async()=>{if(confirm("Delete this draft?")){await deleteDoc(doc(db,"quizDays",d.id));editing=null;days()}};
+ if($("#gr"))$("#gr").onclick=()=>grade(d,mg)}
+
+/* ---------- grading (admin only; answer keys stay private until now) ---------- */
+async function grade(d,mg){mg("Grading...");
+ try{const key=(await getDoc(doc(db,"answerKeys",d.id))).data(),at=await getDocs(query(collection(db,"attempts"),where("dayId","==",d.id)));
+  const users=Object.fromEntries((await getDocs(collection(db,"users"))).docs.map(x=>[x.id,x.data()]));
+  const b=writeBatch(db);let n=0;
+  at.forEach(s=>{const a=s.data();if(!a.submittedAt)return;
+   const c=Object.keys(key).filter(k=>a.answers?.[k]===key[k]).length;
+   b.update(s.ref,{correctCount:c,score:c,maxScore:5,graded:true});
+   b.set(doc(db,"standingsByDay",d.id+"_"+a.uid),{uid:a.uid,dayId:d.id,dayNumber:d.dayNumber,displayName:users[a.uid]?.displayName||"Participant",score:c,maxScore:5,durationUsedMs:a.durationUsedMs||0,submittedAt:a.submittedAt});n++});
+  b.update(doc(db,"quizDays",d.id),{graded:true});await b.commit();
+  /* rebuild overall standings from all daily rows */
+  const all=(await getDocs(collection(db,"standingsByDay"))).docs.map(x=>x.data()),T={};
+  all.forEach(r=>{const s=T[r.uid]||(T[r.uid]={uid:r.uid,displayName:r.displayName,totalScore:0,totalTimeMs:0,daysPlayed:0,bestDayScore:0});s.totalScore+=r.score;s.totalTimeMs+=r.durationUsedMs;s.daysPlayed++;s.bestDayScore=Math.max(s.bestDayScore,r.score)});
+  const b2=writeBatch(db);Object.values(T).forEach(s=>b2.set(doc(db,"standings",s.uid),{...s,updatedAt:serverTimestamp()}));await b2.commit();
+  audit("grade "+d.id);toast(n+" attempts graded");editing=null;days()}
+ catch{mg("Grading failed. Please retry.")}}
+
+/* ---------- participants ---------- */
+async function ppl(){V('<div class="empty">Loading...</div>');
+ const s=await getDocs(collection(db,"users")),r=s.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.role!=="admin");
+ const mask=p=>p?p.slice(0,3)+"XXXXX"+p.slice(-2):"";
+ V(`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Participants (${r.length})</h2><button class="btn sm" id="csv">${I('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')}Export CSV</button></div>
+ <div class="tw">${r.length?`<table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Joined</th><th></th></tr></thead><tbody>`+r.map(u=>`<tr><td>${esc(u.fullName)}</td><td>${mask(u.phone)}</td><td>${esc(u.email)}</td><td>${ist(u.createdAt)}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-rs="${esc(u.email)}">Reset password</button> <button class="btn sm ${u.active===false?"":"d"}" data-ac="${u.id}" data-v="${u.active===false}">${u.active===false?"Activate":"Deactivate"}</button></td></tr>`).join("")+"</tbody></table>":'<div class="empty">No participants yet.</div>'}</div></div>`);
+ $("#csv").onclick=()=>{const rows=[["Name","Phone","Email","Joined"],...r.map(u=>[u.fullName,u.phone,u.email,ist(u.createdAt)])];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.map(x=>x.map(c=>'"'+String(c??"").replace(/"/g,'""')+'"').join(",")).join("\n")],{type:"text/csv"}));a.download="participants.csv";a.click()};
+ $("#view").onclick=async e=>{const rs=e.target.closest("[data-rs]"),ac=e.target.closest("[data-ac]");
+  if(rs){await sendPasswordResetEmail(auth,rs.dataset.rs);toast("Reset email sent")}
+  if(ac){await updateDoc(doc(db,"users",ac.dataset.ac),{active:ac.dataset.v==="true"});audit("toggle active "+ac.dataset.ac);ppl()}}}
+
+/* ---------- settings + prize ---------- */
+async function set(){const s=(await getDoc(doc(db,"settings","app"))).data()||{};
+ V(`<div class="card"><h2>Prize</h2><div class="row c2"><div><label>First prize amount (INR)</label><input type="number" id="pa" value="${s.prizeAmount||5000}"></div>
+ <div><label>Leaderboard visible from day</label><input type="number" id="lv" value="${s.leaderboardVisibleFromDay||2}"></div></div></div>
+ <div class="card"><h2>General</h2><div class="row c2"><div><label>Default quiz duration (seconds)</label><input type="number" id="qd" value="${s.quizDurationSeconds||180}"></div>
+ <div><label>Contact email</label><input id="ce" value="${esc(s.contactEmail||"")}"></div>
+ <div><label>WhatsApp group link</label><input id="wl" value="${esc(s.whatsappGroupLink||"")}"></div>
+ <div><label>Registration</label><select id="ro"><option value="true">Open</option><option value="false" ${s.registrationOpen===false?"selected":""}>Closed</option></select></div></div>
+ <div class="acts"><button class="btn p" id="ss">Save settings</button></div></div>`);
+ $("#ss").onclick=async()=>{try{await setDoc(doc(db,"settings","app"),{programmeName:"Girls Wing Daily Quiz",organisationName:"Wisdom Campus Wing",prizeAmount:+$("#pa").value||5000,leaderboardVisibleFromDay:+$("#lv").value||2,quizDurationSeconds:+$("#qd").value||180,contactEmail:$("#ce").value.trim(),whatsappGroupLink:$("#wl").value.trim(),registrationOpen:$("#ro").value==="true",updatedAt:serverTimestamp()},{merge:true});audit("settings");toast("Settings saved")}catch{toast("Could not save settings")}}}
+</script>
 </body>
 </html>
