@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function userActive() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('active', true) != false;
+    }
+    function dayDoc(id) { return get(/databases/$(database)/documents/quizDays/$(id)).data; }
+    function dayOpen(id) {
+      return dayDoc(id).status == 'published'
+        && request.time >= dayDoc(id).opensAt
+        && request.time < dayDoc(id).opensAt + duration.value(24, 'h');
+    }
+
+    // Admin accounts: each admin can only read their own record. No client writes.
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Participant profiles.
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid || isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['fullName','displayName','phone','email','role','active','language','createdAt','consentAt'])
+        && request.resource.data.role == 'participant'
+        && request.resource.data.active == true;
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Duplicate-phone check runs before sign-up, so a single lookup must be public.
+    match /phoneIndex/{phone} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && phone.matches('^\\+91[6-9][0-9]{9}$')
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone == phone;
+      allow update, delete: if isAdmin();
+    }
+
+    // Programme settings (prize, contact, registration switch).
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Quiz days are public to read; questions only while the day is open.
+    match /quizDays/{dayId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      match /questions/{qid} {
+        allow read: if isAdmin() || (signedIn() && dayOpen(dayId));
+        allow write: if isAdmin();
+      }
+    }
+
+    // Correct answers: admin only.
+    match /answerKeys/{dayId} {
+      allow read, write: if isAdmin();
+    }
+
+    // One attempt per participant per day (document id = dayId_uid).
+    match /attempts/{attemptId} {
+      allow read: if signedIn() && attemptId.matches('.*_' + request.auth.uid) || isAdmin();
+
+      allow create: if signedIn() && userActive()
+        && request.resource.data.uid == request.auth.uid
+        && attemptId == request.resource.data.dayId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','dayId','dayNumber','startedAt','expiresAt','answers','graded'])
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.graded == false
+        && request.resource.data.answers.size() == 0
+        && dayOpen(request.resource.data.dayId)
+        && request.resource.data.expiresAt <= request.time + duration.value(dayDoc(request.resource.data.dayId).durationSeconds + 900, 's');
+
+      // Participant can submit once, only the answer fields, before the deadline (10 min clock-skew allowance).
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && !('submittedAt' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answers','submittedAt','durationUsedMs','autoSubmitted'])
+        && request.resource.data.submittedAt == request.time
+        && request.time < resource.data.expiresAt + duration.value(10, 'm')
+        && request.time < dayDoc(resource.data.dayId).opensAt + duration.value(24, 'h') + duration.value(10, 'm')
+        && request.resource.data.durationUsedMs >= 0;
+
+      // Admin grading.
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Leaderboards: public read, written only by admin grading.
+    match /standings/{uid} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /standingsByDay/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admin activity log: append-only.
+    match /auditLog/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Single-device login sessions.
+    match /sessions/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid || isAdmin();
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['sid','device','at'])
+        && request.resource.data.sid is string
+        || isAdmin();
+    }
+  }
+}
