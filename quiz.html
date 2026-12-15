@@ -514,6 +514,7 @@
   <div class="wrap">
     <div>&copy; 2026 Wisdom Girls &middot; Wisdom Campus Wing</div>
     <div class="foot-sub">"Studenthood against exploitation"</div>
+    <div class="foot-sub" id="help"></div>
   </div>
 </footer>
 
@@ -522,7 +523,7 @@
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,collection,query,where,orderBy,limit,serverTimestamp,Timestamp,writeBatch}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,collection,query,where,orderBy,limit,serverTimestamp,Timestamp,writeBatch,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app=initializeApp({apiKey:"AIzaSyB8N8SLSTMSfcKsB3KdYlmnsY1WrKmZLQM",authDomain:"pre-programme.firebaseapp.com",projectId:"pre-programme",storageBucket:"pre-programme.firebasestorage.app",messagingSenderId:"152755623649",appId:"1:152755623649:web:96dd29d56a6c571dadc9a0"});
 const auth=getAuth(app),db=getFirestore(app);
@@ -580,7 +581,12 @@ const T={
   net:"Unable to connect. Check your internet connection.",
   leave:"The timer keeps running if you leave. Continue?",
   conf:"unanswered. Submit now?",
-  paused:"Your account has been paused. Please contact the organisers."
+  paused:"Your account has been paused. Please contact the organisers.",
+  otherDev:"You were signed out because this account was opened on another device.",
+  regClosed:"Registration is closed.",
+  late:"Time is over, so your answers could not be submitted.",
+  offline:"You are offline. Answers are saved on this device.",
+  online:"Back online."
 };
 const t=k=>T[k]||k;
 function applyText(){
@@ -591,7 +597,7 @@ function applyText(){
 }
 
 /* ---------- helpers ---------- */
-const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),3200)};
+const toast=(m,ms=3200)=>{const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),ms)};
 const show=id=>{["home","auth","quiz","done"].forEach(v=>$("#"+v).hidden=v!==id);scrollTo(0,0)};
 const pad=n=>String(n).padStart(2,"0");
 const fmt=s=>{s=Math.max(0,s|0);const h=s/3600|0;return(h?pad(h)+":":"")+pad(s%3600/60|0)+":"+pad(s%60)};
@@ -606,7 +612,7 @@ let dayList=[],user=null,profile=null,settings={},day=null,attempt=null,tickId=n
 /* ---------- auth ---------- */
 let mode="login";
 function paintAuthBtn(){$("#authBtn").textContent=user?t("logout"):t("login")}
-$("#authBtn").onclick=async()=>{if(user){await signOut(auth);show("home")}else{mode="login";drawForm("login");show("auth")}};
+$("#authBtn").onclick=async()=>{if(user){const u=user.uid;stopSession();localStorage.removeItem(SID+u);await signOut(auth);show("home")}else{mode="login";drawForm("login");show("auth")}};
 function drawForm(m){mode=m;const f=$("#form"),R=m==="register";
 f.innerHTML=`<h2>${t(R?"register":"login")}</h2>
 <p class="form-sub">${R?"Create your delegate profile to participate":"Sign in to access today's daily quiz"}</p>
@@ -621,10 +627,11 @@ ${R?`<label for="pw2">${t("pw2")}</label><input id="pw2" type="password" placeho
 $("#sw").onclick=()=>drawForm(R?"login":"register");
 if($("#fg"))$("#fg").onclick=async()=>{const e=$("#em").value.trim();if(!e)return $("#er").textContent=t("em");try{await sendPasswordResetEmail(auth,e)}catch{}$("#er").style.color="var(--ok)";$("#er").textContent=t("resetSent")};
 f.onsubmit=async ev=>{ev.preventDefault();const b=$("#go"),er=$("#er");er.style.color="";er.textContent="";b.disabled=true;b.textContent="...";
- try{R?await doRegister():await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value);show("home")}
- catch(e){er.textContent=msg(e)}b.disabled=false;b.textContent=t(R?"register":"login")}}
+ claim=true;try{R?await doRegister():await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value);show("home")}
+ catch(e){claim=false;er.textContent=msg(e)}b.disabled=false;b.textContent=t(R?"register":"login")}}
 async function doRegister(){
  const n=$("#fn").value.trim(),p=$("#ph").value.replace(/\D/g,""),e=$("#em").value.trim(),w=$("#pw").value,bad=m=>{throw{custom:m}};
+ if(settings.registrationOpen===false)bad(t("regClosed"));
  if(n.length<2)bad("Enter your full name.");
  if(!/^[6-9]\d{9}$/.test(p))bad("Enter a valid 10-digit mobile number.");
  if(w.length<8)bad("Password needs at least 8 characters.");
@@ -637,24 +644,49 @@ async function doRegister(){
  b.set(doc(db,"phoneIndex",ph),{uid:u,createdAt:serverTimestamp()});
  await b.commit()}
 
+/* ---------- single-device session (newest login wins) ---------- */
+const SID="gw_sid_";let claim=false,unsubSess=null,unsubMe=null;
+const newSid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const devName=()=>{const u=navigator.userAgent,os=/Android/.test(u)?"Android":/iPhone|iPad/.test(u)?"iOS":/Windows/.test(u)?"Windows":/Mac/.test(u)?"Mac":/Linux/.test(u)?"Linux":"Device",br=/Edg\//.test(u)?"Edge":/Chrome\//.test(u)?"Chrome":/Firefox\//.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"Browser";return br+" on "+os};
+function stopSession(){if(unsubSess){unsubSess();unsubSess=null}if(unsubMe){unsubMe();unsubMe=null}}
+async function kick(msgKey){const u=user;stopSession();if(u)localStorage.removeItem(SID+u.uid);toast(t(msgKey),6000);try{await signOut(auth)}catch{}show("home")}
+async function startSession(u){stopSession();
+ const ref=doc(db,"sessions",u.uid);let sid=localStorage[SID+u.uid];
+ try{
+  if(claim||!sid){sid=newSid();localStorage[SID+u.uid]=sid;await setDoc(ref,{sid,device:devName(),at:serverTimestamp()})}
+  else{const r=await getDoc(ref);if(r.exists()&&r.data().sid!==sid){await kick("otherDev");return false}
+   if(!r.exists())await setDoc(ref,{sid,device:devName(),at:serverTimestamp()})}
+  unsubSess=onSnapshot(ref,r=>{if(r.exists()&&!r.metadata.hasPendingWrites&&r.data().sid!==sid)kick("otherDev")},()=>{});
+ }catch(e){console.warn("session check skipped",e)}
+ claim=false;
+ unsubMe=onSnapshot(doc(db,"users",u.uid),r=>{if(r.exists()){profile=r.data();if(profile.active===false){stopSession();toast(t("paused"),6000);signOut(auth);show("home")}}},()=>{});
+ return true}
+
+/* ---------- live data (updates without refresh) ---------- */
+let liveOn=false,unsubAll=null,unsubDay=null,lbDayId=null;
+function ensureLive(){if(liveOn)return;liveOn=true;
+ onSnapshot(query(collection(db,"quizDays"),orderBy("opensAt","desc"),limit(10)),sn=>{
+  dayList=sn.docs.map(d=>({id:d.id,...d.data()})).filter(d=>d.status!=="draft");
+  if(!$("#quiz").hidden)return;refreshDay()},e=>toast(msg(e)));
+ onSnapshot(doc(db,"settings","app"),sn=>{settings=sn.exists()?sn.data():{};$("#prizeAmt").textContent=money(settings.prizeAmount||5000);paintHelp();loadLb()},()=>{})}
+function pickDay(){const now=Date.now(),W=864e5;
+ day=dayList.find(d=>d.status==="published"&&d.opensAt.toMillis()<=now&&now<d.opensAt.toMillis()+W)
+  ||[...dayList].reverse().find(d=>d.status==="published"&&d.opensAt.toMillis()>now)||dayList[0]||null}
+async function refreshDay(){pickDay();
+ if(day&&user){try{const a=await getDoc(doc(db,"attempts",day.id+"_"+user.uid));attempt=a.exists()?a.data():null}catch{attempt=null}}else attempt=null;
+ paintStatus();loadLb()}
+function paintHelp(){const h=$("#help");if(!h)return;const p=[];
+ if(settings.contactEmail)p.push(`<a href="mailto:${esc(settings.contactEmail)}" style="color:inherit">${esc(settings.contactEmail)}</a>`);
+ if(/^https?:\/\//i.test(settings.whatsappGroupLink||""))p.push(`<a href="${esc(settings.whatsappGroupLink)}" target="_blank" rel="noopener" style="color:inherit">WhatsApp group</a>`);
+ h.innerHTML=p.length?"Need help? "+p.join(" &middot; "):""}
+
 onAuthStateChanged(auth,async u=>{user=u;profile=null;attempt=null;
- if(u){try{const s=await getDoc(doc(db,"users",u.uid));profile=s.exists()?s.data():null;
-  if(profile&&profile.active===false){toast(t("paused"));await signOut(auth);return}}catch{}}
- paintAuthBtn();await loadDay();paintStatus()});
+ if(u){try{const p=await getDoc(doc(db,"users",u.uid));profile=p.exists()?p.data():null;if(profile&&profile.active===false){toast(t("paused"),6000);await signOut(auth);return}}catch{}
+  if(!(await startSession(u)))return}
+ else stopSession();
+ paintAuthBtn();ensureLive();await refreshDay()});
 
 /* ---------- day + status ---------- */
-async function loadSettings(){try{const s=await getDoc(doc(db,"settings","app"));settings=s.exists()?s.data():{}}catch{settings={}}
- $("#prizeAmt").textContent=money(settings.prizeAmount||5000)}
-async function loadDay(){
- const sp=loadSettings();
- try{const q=await getDocs(query(collection(db,"quizDays"),orderBy("opensAt","desc"),limit(10)));
-  dayList=q.docs.map(d=>({id:d.id,...d.data()})).filter(d=>d.status!=="draft");
-  const now=Date.now(),W=864e5;
-  day=dayList.find(d=>d.status==="published"&&d.opensAt.toMillis()<=now&&now<d.opensAt.toMillis()+W)
-   ||[...dayList].reverse().find(d=>d.status==="published"&&d.opensAt.toMillis()>now)||dayList[0]||null;
- }catch(e){day=null;dayList=[];toast(msg(e))}
- if(day&&user){try{const a=await getDoc(doc(db,"attempts",day.id+"_"+user.uid));attempt=a.exists()?a.data():null}catch{attempt=null}}
- await sp;loadLb()}
 function state(){if(!day)return"none";const n=Date.now(),o=day.opensAt.toMillis(),c=o+864e5;
  return day.status==="closed"||n>=c?"closed":n<o?"up":"open"}
 function paintStatus(){const s=state(),b=$("#badge");b.className="badge "+(s==="open"?"open":s==="up"?"up":s==="closed"?"closed":"");
@@ -669,23 +701,25 @@ function tickCd(){clearInterval(tickId);const f=()=>{const s=state(),e=$("#cd"),
   if(!day||s==="closed"||s==="none"){e.firstChild.textContent="--:--";L.textContent="";return}
   const tgt=s==="up"?day.opensAt.toMillis():day.opensAt.toMillis()+864e5;
   e.firstChild.textContent=fmt((tgt-Date.now())/1000);L.textContent=t(s==="up"?"opensIn":"closesIn");
-  if(tgt<=Date.now()){paintStatus()}};f();tickId=setInterval(f,1000)}
+  if(tgt<=Date.now()){refreshDay()}};f();tickId=setInterval(f,1000)}
 
 /* ---------- leaderboard ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;$$("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));paintLb()});
-async function loadLb(){lbData={day:null,all:null,hidden:false};const from=settings.leaderboardVisibleFromDay||2,now=Date.now();
- if(!dayList.some(d=>d.dayNumber>=from&&d.opensAt.toMillis()<=now)){lbData.hidden=true;paintLb();return}
- try{const g=dayList.find(d=>d.graded);
-  if(g){const r=await getDocs(query(collection(db,"standingsByDay"),where("dayId","==",g.id)));
-   lbData.day=r.docs.map(x=>x.data()).sort((a,b)=>b.score-a.score||a.durationUsedMs-b.durationUsedMs)}
-  const o=await getDocs(collection(db,"standings"));
-  lbData.all=o.docs.map(x=>x.data()).sort((a,b)=>b.totalScore-a.totalScore||a.totalTimeMs-b.totalTimeMs)}catch{}
+function loadLb(){const from=settings.leaderboardVisibleFromDay||2,now=Date.now();
+ lbData.hidden=!dayList.some(d=>d.dayNumber>=from&&d.opensAt.toMillis()<=now);
+ if(!lbData.hidden){
+  if(!unsubAll)unsubAll=onSnapshot(collection(db,"standings"),sn=>{lbData.all=sn.docs.map(x=>x.data()).sort((a,b)=>b.totalScore-a.totalScore||a.totalTimeMs-b.totalTimeMs);paintLb()},()=>{});
+  const g=dayList.find(d=>d.graded),gid=g?g.id:null;
+  if(gid!==lbDayId){if(unsubDay){unsubDay();unsubDay=null}lbDayId=gid;lbData.day=null;
+   if(gid)unsubDay=onSnapshot(query(collection(db,"standingsByDay"),where("dayId","==",gid)),sn=>{lbData.day=sn.docs.map(x=>x.data()).sort((a,b)=>b.score-a.score||a.durationUsedMs-b.durationUsedMs);paintLb()},()=>{})}}
  paintLb()}
+const rowName=r=>{if(user&&r.uid===user.uid&&profile&&(!r.displayName||r.displayName==="Participant"))return maskName(profile.fullName||"")||"Participant";return r.displayName||"Participant"};
 function paintLb(){const box=$("#lbBody"),rows=lbData[tab];
  if(!rows||!rows.length){box.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>${t(lbData.hidden?"lbHide":"noLb")}</div>`;return}
- const D=tab==="day",me=user&&user.uid;
- box.innerHTML=`<table><thead><tr><th>${t("rank")}</th><th>${t("name")}</th><th>${t(D?"score":"days")}</th><th>${t(D?"time":"total")}</th></tr></thead><tbody>`+
- rows.slice(0,50).map((r,i)=>`<tr class="${r.uid===me?"me":""}"><td><span class="rk ${i<3?"r"+(i+1):""}">${i+1}</span></td><td>${esc(r.displayName)}</td><td>${D?r.score+"/"+r.maxScore:r.daysPlayed}</td><td>${D?dur(r.durationUsedMs):r.totalScore}</td></tr>`).join("")+"</tbody></table>"}
+ const D=tab==="day",me=user&&user.uid,mi=me?rows.findIndex(r=>r.uid===me):-1;
+ const mine=mi>=0?`<p style="font-size:13px;font-weight:700;color:var(--rd);margin-bottom:8px">Your rank: #${mi+1} &middot; ${D?rows[mi].score+"/"+rows[mi].maxScore:rows[mi].totalScore+" pts"}</p>`:"";
+ box.innerHTML=mine+`<table><thead><tr><th>${t("rank")}</th><th>${t("name")}</th><th>${t(D?"score":"days")}</th><th>${t(D?"time":"total")}</th></tr></thead><tbody>`+
+ rows.slice(0,50).map((r,i)=>`<tr class="${r.uid===me?"me":""}"><td><span class="rk ${i<3?"r"+(i+1):""}">${i+1}</span></td><td>${esc(rowName(r))}</td><td>${D?r.score+"/"+r.maxScore:r.daysPlayed}</td><td>${D?dur(r.durationUsedMs):r.totalScore}</td></tr>`).join("")+"</tbody></table>"}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- quiz ---------- */
@@ -722,9 +756,19 @@ async function submit(auto){if(sending)return;sending=true;clearInterval(tickId)
  try{const st=attempt.startedAt.toMillis?attempt.startedAt.toMillis():Date.now();
   await updateDoc(doc(db,"attempts",day.id+"_"+user.uid),{answers:ans,submittedAt:serverTimestamp(),durationUsedMs:Math.min(Date.now()-st,day.durationSeconds*1000),autoSubmitted:!!auto});
   localStorage.removeItem(key());attempt={...attempt,submittedAt:1};show("done");paintStatus()}
- catch(e){toast(t("net")+" Answers are saved on this device. Retrying.");sending=false;setTimeout(()=>submit(auto),5000)}}
-$("#backHome").onclick=()=>{show("home");loadDay().then(paintStatus)};
+ catch(e){
+  if(e&&e.code==="permission-denied"){clearInterval(tickId);localStorage.removeItem(key());sending=false;toast(t("late"),7000);show("home");refreshDay();return}
+  toast(t("net")+" Answers are saved on this device. Retrying.");sending=false;setTimeout(()=>submit(auto),5000)}}
+$("#backHome").onclick=()=>{show("home");refreshDay()};
 addEventListener("beforeunload",e=>{if(!$("#quiz").hidden){e.preventDefault();e.returnValue=t("leave")}});
+
+addEventListener("keydown",e=>{if($("#quiz").hidden||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+ const k=e.key.toLowerCase(),i="abcd".indexOf(k)>=0?"abcd".indexOf(k):"1234".indexOf(k);
+ if(i>=0){const b=$$(".opt")[i];if(b){b.click();e.preventDefault()}}
+ else if(k==="arrowright"&&!$("#next").disabled&&cur<qs.length-1)$("#next").click();
+ else if(k==="arrowleft"&&cur>0)$("#prev").click()});
+addEventListener("offline",()=>toast(t("offline"),5000));
+addEventListener("online",()=>toast(t("online")));
 
 applyText();
 </script>
