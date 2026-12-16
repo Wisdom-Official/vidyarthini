@@ -89,7 +89,8 @@ const keys=r=>r.col==="questions"?{day_id:r.parent,id:r.id}:r.col==="attempts"?{
 const out=(col,row)=>{const d={};for(const[k,c]of Object.entries(T[col][2]))if(row[c]!=null)d[k]=/_at$|^at$/.test(c)?new Timestamp(Date.parse(row[c])):row[c];
  if(col==="users")d.role="participant";if(col==="attempts"){d.graded=d.score!=null;d.correctCount=d.score}return d};
 const inn=(col,d)=>{const r={};for(const[k,v]of Object.entries(d)){const c=T[col][2][k];if(c)r[c]=v}return r};
-const snap=(id,data)=>({id,data:()=>data,exists:()=>data!=null,metadata:{hasPendingWrites:false}});
+const list_=docs=>({docs,size:docs.length,empty:!docs.length,forEach:g=>docs.forEach(g)});
+const snap=(id,data,col)=>({id,ref:{col,id},data:()=>data,exists:()=>data!=null,metadata:{hasPendingWrites:false}});
 const match=(q,k)=>Object.entries(k).reduce((a,[c,v])=>a.eq(c,v),q);
 async function getDoc(r){
  if(r.col==="phoneIndex")return snap(r.id,await run(sb.rpc("phone_taken",{p:r.id}))?{}:null);
@@ -104,8 +105,8 @@ async function getDocs(c){
    for(const x of p){if(x.w)q=q.eq(m[x.w[0]],x.w[1]);if(x.o)q=q.order(m[x.o[0]],{ascending:x.o[1]!=="desc"})}
    for(const k of T[c.col][1])q=q.order(k);
    const part=await run(q.range(i,Math.min(i+999,max-1)));rows.push(...part);if(part.length<1000)break}
-  list=rows.map(x=>snap(c.col==="attempts"?x.day_id+"_"+x.uid:x.id??x.uid,out(c.col,x)))}
- return{docs:list}}
+  list=rows.map(x=>snap(c.col==="attempts"?x.day_id+"_"+x.uid:x.id??x.uid,out(c.col,x),c.col))}
+ return list_(list)}
 async function setDoc(r,d,o){
  if(r.col==="phoneIndex"||r.col.startsWith("standings"))return;
  if(r.col==="settings"){const old=o?.merge?(await getDoc(r)).data():{};return run(sb.from("settings").upsert({id:r.id,data:{...old,...d}}))}
